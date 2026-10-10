@@ -5,7 +5,7 @@
     <!-- Contenido principal -->
     <div class="flex-1 p-6 overflow-y-auto">
         <div class="bg-gray-200 p-4 flex justify-between items-center">
-            <h1 class="text-2xl font-bold">Balanza General</h1>
+            <h1 class="text-2xl font-bold">Balanza de Comprobación</h1>
             <div class="flex space-x-4">
                 <button wire:click="descargarPDF" wire:loading.attr="disabled" class="flex items-center bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 disabled:opacity-50">
                     <div wire:loading wire:target="descargarPDF" class="mr-2">

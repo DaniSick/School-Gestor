@@ -26,7 +26,7 @@
                         <div class="space-y-2">
                             <label class="inline-flex items-center">
                                 <input type="radio" wire:model="tipo_reporte" value="balanza" class="form-radio h-5 w-5 text-blue-600">
-                                <span class="ml-2 text-gray-700">Balanza General</span>
+                                <span class="ml-2 text-gray-700">Balanza de Comprobación</span>
                             </label>
                             <p class="text-sm text-gray-500 ml-7">Muestra el saldo de todas las cuentas con sus cargos y abonos.</p>
                             

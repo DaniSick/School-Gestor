@@ -17,20 +17,6 @@
             <h1 class="text-4xl font-bold text-gray-800">Bienvenido al Sistema de Contabilidad</h1>
             <h2 class="text-2xl font-semibold text-blue-600 mt-2">EXTRA-COUNT</h2>
         </div>
-
-        <div class="mt-10 max-w-4xl text-gray-700">
-            <p class="text-lg">
-                Este sistema ha sido desarrollado por un solo ingeniero con el propósito de ofrecer una solución contable más eficiente y moderna en comparación con COI.
-            </p>
-            <ul class="list-disc list-inside mt-4">
-                <li><strong>Eficiencia y rapidez:</strong> Optimización de procesos contables para una gestión más ágil.</li>
-                <li><strong>Interfaz intuitiva:</strong> Diseñado para ser fácil de usar, permitiendo una navegación sencilla y clara.</li>
-                <li><strong>Automatización y precisión:</strong> Minimiza errores y mejora la organización de la información contable.</li>
-            </ul>
-            <p class="mt-4">
-                Este sistema busca revolucionar la manera en que las personas gestionan su contabilidad, brindando herramientas más accesibles y adaptadas a las necesidades actuales.
-            </p>
-        </div>
     </div>
 </div>
 @endsection

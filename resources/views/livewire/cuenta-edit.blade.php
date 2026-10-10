@@ -46,9 +46,9 @@
                 </div>
 
                 <div>
-                    <label class="block text-gray-700">Cuenta Padre (Opcional)</label>
+                    <label class="block text-gray-700">Cuenta raíz (Opcional)</label>
                     <select wire:model="parent_id" class="w-full px-4 py-2 mt-2 border rounded-lg focus:outline-none focus:ring">
-                        <option value="">Sin cuenta padre</option>
+                        <option value="">Sin cuenta raíz</option>
                         @foreach (\App\Models\Cuenta::where('empresa_id', $empresa_id)->whereNull('parent_id')->where('id', '!=', $cuentaId)->get() as $cuenta)
                             <option value="{{ $cuenta->id }}">{{ $cuenta->numero }} - {{ $cuenta->nombre }}</option>
                         @endforeach
