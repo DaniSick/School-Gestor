@@ -108,6 +108,8 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
+          # Nothing is installed in this job; v5 would otherwise auto-enable the pnpm cache and fail.
+          package-manager-cache: false
       - run: composer install --no-interaction --prefer-dist --no-progress --no-scripts
       - run: composer audit
       - run: pnpm audit --audit-level high
