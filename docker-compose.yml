@@ -28,7 +28,7 @@ services:
             - mailpit
             - selenium
     pgsql:
-        image: 'postgres:18-alpine'
+        image: 'postgres:19-alpine'
         ports:
             - '${FORWARD_DB_PORT:-5432}:5432'
         environment:
