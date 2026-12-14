@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    // Spring Boot reporting microservice (services/reports).
+    'reports' => [
+        'url' => env('REPORTS_SERVICE_URL'),
+        'token' => env('REPORTS_SERVICE_TOKEN'),
+        'timeout' => env('REPORTS_SERVICE_TIMEOUT', 8),
+    ],
+
 ];

@@ -31,16 +31,27 @@ class Cuenta extends Model
         return $this->hasMany(LineaPoliza::class);
     }
 
-    // Método para actualizar saldos de la cuenta basado en una línea de póliza
-    public function actualizarSaldo($cargo, $abono)
+    /**
+     * IDs of every sub-account below this one (any depth), resolved with a single query.
+     *
+     * @return list<int>
+     */
+    public function descendantIds(): array
     {
-        $this->cargo += $cargo;
-        $this->haber += $abono;
-        $this->save();
+        $parents = static::query()->where('empresa_id', $this->empresa_id)->pluck('parent_id', 'id');
 
-        // Si tiene padre, actualizar también el saldo del padre
-        if ($this->parent_id) {
-            $this->parent->actualizarSaldo($cargo, $abono);
+        $ids = [];
+        $queue = [$this->id];
+        while ($queue) {
+            $current = array_shift($queue);
+            foreach ($parents as $id => $parentId) {
+                if ($parentId === $current) {
+                    $ids[] = $id;
+                    $queue[] = $id;
+                }
+            }
         }
+
+        return $ids;
     }
 }

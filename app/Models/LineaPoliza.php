@@ -28,20 +28,4 @@ class LineaPoliza extends Model
     {
         return $this->belongsTo(Cuenta::class);
     }
-
-    // Cuando se crea o actualiza una línea, actualizar los totales del contenedor
-    protected static function booted()
-    {
-        static::created(function ($lineaPoliza) {
-            $lineaPoliza->contenedorPoliza->actualizarTotales();
-        });
-
-        static::updated(function ($lineaPoliza) {
-            $lineaPoliza->contenedorPoliza->actualizarTotales();
-        });
-
-        static::deleted(function ($lineaPoliza) {
-            $lineaPoliza->contenedorPoliza->actualizarTotales();
-        });
-    }
 }

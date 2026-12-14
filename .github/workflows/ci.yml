@@ -69,12 +69,13 @@ jobs:
           php-version: '8.4'
           extensions: pdo_pgsql, pdo_mysql, gd, zip
           coverage: none
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
-          cache: npm
+          cache: pnpm
       - run: composer install --no-interaction --prefer-dist --no-progress
-      - run: npm ci && npm run build
+      - run: pnpm install --frozen-lockfile && pnpm build
       - run: cp .env.example .env && php artisan key:generate
       - name: Migrate and seed
         run: php artisan migrate:fresh --seed --force
@@ -85,12 +86,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
-          cache: npm
-      - run: npm ci
-      - run: npm run build
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm build
 
   audit:
     name: Dependency audit
@@ -101,9 +104,10 @@ jobs:
         with:
           php-version: '8.4'
           coverage: none
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
       - run: composer install --no-interaction --prefer-dist --no-progress --no-scripts
       - run: composer audit
-      - run: npm audit --audit-level=high
+      - run: pnpm audit --audit-level high
