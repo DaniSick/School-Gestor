@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Money;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -41,38 +42,8 @@ class ContenedorPoliza extends Model
         return $this->hasMany(LineaPoliza::class, 'contenedor_poliza_id');
     }
 
-    // Método para verificar si los totales están balanceados
-    public function estanTotalesBalanceados()
+    public function estanTotalesBalanceados(): bool
     {
-        return $this->total_cargos == $this->total_abonos;
-    }
-
-    // Método para calcular y actualizar totales desde las líneas
-    public function actualizarTotales()
-    {
-        $this->total_cargos = $this->lineasPolizas->sum('cargo');
-        $this->total_abonos = $this->lineasPolizas->sum('abono');
-        $this->save();
-
-        return $this->estanTotalesBalanceados();
-    }
-
-    // Método para finalizar el contenedor si los totales están balanceados
-    public function finalizar()
-    {
-        if ($this->estanTotalesBalanceados()) {
-            $this->finalizado = true;
-            $this->save();
-
-            // Procesar cada línea para actualizar los saldos de las cuentas
-            foreach ($this->lineasPolizas as $linea) {
-                $cuenta = $linea->cuenta;
-                $cuenta->actualizarSaldo($linea->cargo, $linea->abono);
-            }
-
-            return true;
-        }
-
-        return false;
+        return Money::toCents($this->total_cargos) === Money::toCents($this->total_abonos);
     }
 }

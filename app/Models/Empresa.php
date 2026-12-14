@@ -27,10 +27,15 @@ class Empresa extends Model
         return $this->hasMany(Cuenta::class, 'empresa_id');
     }
 
-    // Relación con el modelo TipoPoliza
-    public function tiposPolizas()
+    // Relation name matches the {tipoPoliza} route parameter so scoped bindings resolve it.
+    public function tipoPolizas()
     {
         return $this->hasMany(TipoPoliza::class, 'empresa_id');
+    }
+
+    public function polizas()
+    {
+        return $this->hasMany(ContenedorPoliza::class, 'empresa_id');
     }
 
     // Método para cargar tipos de pólizas predeterminados
@@ -43,7 +48,7 @@ class Empresa extends Model
         ];
 
         foreach ($tiposPolizasBase as $tipoPoliza) {
-            $this->tiposPolizas()->updateOrCreate(
+            $this->tipoPolizas()->updateOrCreate(
                 [
                     'tipo' => $tipoPoliza['tipo'],
                 ],

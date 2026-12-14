@@ -12,7 +12,11 @@ use Illuminate\Notifications\Notifiable;
 
 #[Fillable([
     'name',
+    'ap1',
+    'ap2',
     'email',
+    'curp',
+    'sexo',
     'password',
 ])]
 #[Hidden([

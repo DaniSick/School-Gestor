@@ -1,19 +1,21 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "danisick/ledgerflow",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
+    "description": "Multi-company double-entry accounting system (Laravel 13 + Inertia/React + Spring Boot reports).",
     "keywords": [
         "laravel",
-        "framework"
+        "inertia",
+        "react",
+        "accounting",
+        "double-entry"
     ],
     "license": "MIT",
     "require": {
         "php": "^8.3",
-        "barryvdh/laravel-dompdf": "^3.1",
+        "inertiajs/inertia-laravel": "^3.8",
         "laravel/framework": "^13.0",
-        "laravel/tinker": "^3.0",
-        "livewire/livewire": "^3.6"
+        "laravel/tinker": "^3.0"
     },
     "require-dev": {
         "driftingly/rector-laravel": "^2.7",
@@ -56,7 +58,11 @@
         ],
         "dev": [
             "Composer\\Config::disableProcessTimeout",
-            "npx concurrently -c \"#93c5fd,#c4b5fd,#fb7185,#fdba74\" \"php artisan serve\" \"php artisan queue:listen --tries=1\" \"php artisan pail --timeout=0\" \"npm run dev\" --names=server,queue,logs,vite"
+            "pnpm exec concurrently -c \"#93c5fd,#c4b5fd,#fdba74\" \"php artisan serve\" \"php artisan queue:listen --tries=1\" \"pnpm dev\" --names=server,queue,vite"
+        ],
+        "test": [
+            "@php artisan config:clear --ansi",
+            "@php artisan test"
         ]
     },
     "extra": {

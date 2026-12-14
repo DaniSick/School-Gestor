@@ -1,0 +1,82 @@
+import { ChevronRight, Pencil } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Badge, ButtonLink, Card, Money } from '@/components/atoms';
+import { DeleteButton, EmptyState } from '@/components/molecules';
+import { cn } from '@/lib/cn';
+import { fromCents, toCents } from '@/lib/format';
+import { routes } from '@/lib/routes';
+import type { Cuenta } from '@/types';
+
+interface Node extends Cuenta {
+    children: Node[];
+}
+
+/** Builds the hierarchy from a flat list in O(n). */
+function buildTree(cuentas: Cuenta[]): Node[] {
+    const byId = new Map<number, Node>(cuentas.map((c) => [c.id, { ...c, children: [] }]));
+    const roots: Node[] = [];
+    byId.forEach((node) => {
+        const parent = node.parent_id ? byId.get(node.parent_id) : undefined;
+        (parent ? parent.children : roots).push(node);
+    });
+    return roots;
+}
+
+function Row({ node, depth, empresaId }: { node: Node; depth: number; empresaId: number }) {
+    const [open, setOpen] = useState(depth === 0);
+    const hasChildren = node.children.length > 0;
+    const saldo = fromCents(toCents(node.cargo) - toCents(node.haber));
+
+    return (
+        <>
+            <div className="grid grid-cols-[1fr_auto] items-center gap-4 border-b border-slate-100 px-4 py-2.5 text-sm hover:bg-slate-50 md:grid-cols-[1fr_8rem_8rem_8rem_auto]">
+                <div className="flex min-w-0 items-center gap-2" style={{ paddingLeft: `${depth * 1.25}rem` }}>
+                    <button
+                        type="button"
+                        onClick={() => setOpen(!open)}
+                        disabled={!hasChildren}
+                        aria-expanded={hasChildren ? open : undefined}
+                        aria-label={open ? 'Contraer' : 'Expandir'}
+                        className="rounded p-0.5 text-slate-400 enabled:hover:bg-slate-200 disabled:invisible"
+                    >
+                        <ChevronRight className={cn('size-4 transition-transform', open && 'rotate-90')} />
+                    </button>
+                    <span className="font-mono text-slate-500">{node.numero}</span>
+                    <span className={cn('truncate', node.tipo === 'acumulativa' && 'font-semibold')}>{node.nombre}</span>
+                    <Badge tone={node.tipo === 'detalle' ? 'info' : 'neutral'}>{node.tipo}</Badge>
+                </div>
+                <Money value={node.cargo} className="hidden text-right md:block" />
+                <Money value={node.haber} className="hidden text-right md:block" />
+                <Money value={saldo} className="hidden text-right font-medium md:block" />
+                <div className="flex justify-end gap-1">
+                    <ButtonLink href={routes.cuentas.edit(empresaId, node.id)} variant="ghost" size="sm" aria-label={`Editar ${node.nombre}`}>
+                        <Pencil className="size-4" />
+                    </ButtonLink>
+                    <DeleteButton url={routes.cuentas.show(empresaId, node.id)} subject={`la cuenta ${node.numero} ${node.nombre}`} label="" />
+                </div>
+            </div>
+            {open && node.children.map((child) => <Row key={child.id} node={child} depth={depth + 1} empresaId={empresaId} />)}
+        </>
+    );
+}
+
+export function AccountTree({ cuentas, empresaId }: { cuentas: Cuenta[]; empresaId: number }) {
+    const tree = useMemo(() => buildTree(cuentas), [cuentas]);
+
+    return (
+        <Card className="overflow-hidden">
+            <div className="hidden grid-cols-[1fr_8rem_8rem_8rem_auto] gap-4 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-600 md:grid">
+                <span>Cuenta</span>
+                <span className="text-right">Cargos</span>
+                <span className="text-right">Abonos</span>
+                <span className="text-right">Saldo</span>
+                <span className="w-20" />
+            </div>
+            {tree.length === 0 ? (
+                <EmptyState title="Esta empresa no tiene cuentas." />
+            ) : (
+                tree.map((node) => <Row key={node.id} node={node} depth={0} empresaId={empresaId} />)
+            )}
+        </Card>
+    );
+}
