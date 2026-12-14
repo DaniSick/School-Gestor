@@ -2,9 +2,9 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\Empresa;
 use App\Models\TipoPoliza;
+use Illuminate\Database\Seeder;
 
 class TipoPolizaSeeder extends Seeder
 {
@@ -24,6 +24,7 @@ class TipoPolizaSeeder extends Seeder
 
         if ($empresas->isEmpty()) {
             $this->command->info('No hay empresas registradas. El seeder no se ejecutará.');
+
             return;
         }
 

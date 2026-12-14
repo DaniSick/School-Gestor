@@ -2,24 +2,24 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+#[Fillable([
+    'nombre',
+    'razon_social',
+    'rfc',
+    'direccion',
+    'telefono',
+    'email',
+    'representante_legal',
+    'fecha_creacion',
+    'estatus',
+])]
 class Empresa extends Model
 {
     use HasFactory;
-
-    protected $fillable = [
-        'nombre',
-        'razon_social',
-        'rfc',
-        'direccion',
-        'telefono',
-        'email',
-        'representante_legal',
-        'fecha_creacion',
-        'estatus',
-    ];
 
     // Relación con el modelo Cuenta
     public function cuentas()
@@ -27,10 +27,15 @@ class Empresa extends Model
         return $this->hasMany(Cuenta::class, 'empresa_id');
     }
 
-    // Relación con el modelo TipoPoliza
-    public function tiposPolizas()
+    // Relation name matches the {tipoPoliza} route parameter so scoped bindings resolve it.
+    public function tipoPolizas()
     {
         return $this->hasMany(TipoPoliza::class, 'empresa_id');
+    }
+
+    public function polizas()
+    {
+        return $this->hasMany(ContenedorPoliza::class, 'empresa_id');
     }
 
     // Método para cargar tipos de pólizas predeterminados
@@ -43,7 +48,7 @@ class Empresa extends Model
         ];
 
         foreach ($tiposPolizasBase as $tipoPoliza) {
-            $this->tiposPolizas()->updateOrCreate(
+            $this->tipoPolizas()->updateOrCreate(
                 [
                     'tipo' => $tipoPoliza['tipo'],
                 ],

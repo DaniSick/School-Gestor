@@ -1,67 +1,51 @@
 <?php
 
+use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\CuentaController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EmpresaController;
+use App\Http\Controllers\PolizaController;
+use App\Http\Controllers\ReporteController;
+use App\Http\Controllers\TipoPolizaController;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Schema;
-use App\Livewire\Auth\LoginForm;
-use App\Livewire\Auth\RegisterForm;
 
-Route::get('/', function () {
-    return Auth::check() ? redirect()->route('dashboard') : redirect()->route('login');
-});
+// Numeric ids only: avoids database errors (PostgreSQL rejects non-numeric bigint input) and gives 404s.
+Route::pattern('empresa', '[0-9]+');
+Route::pattern('cuenta', '[0-9]+');
+Route::pattern('tipoPoliza', '[0-9]+');
+Route::pattern('poliza', '[0-9]+');
+
+Route::redirect('/', '/dashboard');
 
 Route::middleware('guest')->group(function () {
-    Route::get('/login', LoginForm::class)->name('login');
-    Route::get('/register', RegisterForm::class)->name('register');
+    Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
+    Route::post('/login', [AuthenticatedSessionController::class, 'store']);
+    Route::get('/register', [RegisteredUserController::class, 'create'])->name('register');
+    Route::post('/register', [RegisteredUserController::class, 'store'])->middleware('throttle:6,1');
 });
 
 Route::middleware('auth')->group(function () {
-    // Dashboard
-    Route::get('/dashboard', function () {
-        return view('dashboard');
-    })->name('dashboard');
+    Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
+    Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
-    Route::post('/logout', function () {
-        Auth::logout();
-        return redirect()->route('login');
-    })->name('logout');
+    Route::resource('empresas', EmpresaController::class)->except('show');
 
-    // Rutas de Empresas
-    Route::get('/empresas', \App\Livewire\EmpresaView::class)->name('empresas.view');
-    Route::get('/empresas/create', \App\Livewire\EmpresaCreate::class)->name('empresas.create');
-    Route::get('/empresas/edit/{id}', \App\Livewire\EmpresaEdit::class)->name('empresas.edit');
+    // Everything below belongs to one company. scopeBindings() guarantees that a child
+    // model in the URL (cuenta, tipo de póliza, póliza) belongs to {empresa}, otherwise 404.
+    Route::prefix('empresas/{empresa}')->name('empresas.')->scopeBindings()->group(function () {
+        Route::resource('cuentas', CuentaController::class)->except('show');
+        Route::resource('tipos-polizas', TipoPolizaController::class)
+            ->parameters(['tipos-polizas' => 'tipoPoliza'])
+            ->except('show');
+        // Posted entries are corrected by editing, never deleted (audit trail).
+        Route::resource('polizas', PolizaController::class)->except('destroy');
 
-    // Rutas de Cuentas
-    Route::get('/cuentas/create/{empresa_id}', \App\Livewire\CuentaCreate::class)->name('cuentas.create');
-    Route::get('/cuentas/edit/{id}', \App\Livewire\CuentaEdit::class)->name('cuentas.edit');
-    Route::get('/cuentas/{empresa_id}', \App\Livewire\CuentasView::class)->name('cuentas.view');
-
-    // Rutas de Tipos de Pólizas
-    Route::get('/tipos-polizas/create/{empresa_id}', \App\Livewire\TipoPolizaCreate::class)->name('tipos-polizas.create');
-    Route::get('/tipos-polizas/edit/{id}', \App\Livewire\TipoPolizaEdit::class)->name('tipos-polizas.edit');
-    Route::get('/tipos-polizas/{empresa_id}', \App\Livewire\TiposPolizasView::class)->name('tipos-polizas.view');
-    
-    // Rutas de Contenedores de Pólizas
-    Route::get('/contenedores-polizas/{empresa_id}', \App\Livewire\ContenedoresPolizasView::class)->name('contenedores-polizas.view');
-    Route::get('/contenedores-polizas/create/{empresa_id}', \App\Livewire\ContenedorPolizaCreate::class)->name('contenedores-polizas.create');
-    Route::get('/contenedores-polizas/edit/{id}', \App\Livewire\ContenedorPolizaEdit::class)->name('contenedores-polizas.edit');
-    Route::get('/contenedores-polizas/details/{id}', \App\Livewire\ContenedorPolizaDetails::class)->name('contenedores-polizas.view-details');
-    
-    // Rutas de Pólizas (original)
-    Route::get('/polizas/{empresa_id}/{cuenta_id}', \App\Livewire\PolizasView::class)->name('polizas.view');
-    
-    // Rutas de Reportes
-    Route::get('/reportes/{empresa_id?}', \App\Livewire\ReportesView::class)->name('reportes.view');
-    Route::get('/reportes/balanza/{empresa_id}/{fecha_inicio}/{fecha_fin}/{mostrar_sin_movimientos?}', \App\Livewire\ReporteBalanza::class)->name('reportes.balanza');
-    Route::get('/reportes/diario/{empresa_id}/{fecha_inicio}/{fecha_fin}', \App\Livewire\ReporteDiario::class)->name('reportes.diario');
+        Route::get('reportes', [ReporteController::class, 'index'])->name('reportes.index');
+        Route::get('reportes/balanza', [ReporteController::class, 'balanza'])->name('reportes.balanza');
+        Route::get('reportes/diario', [ReporteController::class, 'diario'])->name('reportes.diario');
+        Route::get('reportes/{reporte}.pdf', [ReporteController::class, 'pdf'])
+            ->whereIn('reporte', ['balanza', 'diario'])
+            ->name('reportes.pdf');
+    });
 });
-
-// Ruta para verificar tabla (utilidad de desarrollo)
-Route::get('/check-table', function () {
-    if (Schema::hasTable('tipos_polizas')) {
-        return 'La tabla tipos_polizas existe.';
-    } else {
-        return 'La tabla tipos_polizas no existe.';
-    }
-});
-
