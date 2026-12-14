@@ -32,6 +32,7 @@ RUN pnpm build
 FROM ${PHP_IMAGE} AS runtime
 
 RUN install-php-extensions pdo_pgsql pdo_mysql redis opcache intl zip bcmath pcntl \
+    && apk upgrade --no-cache \
     && apk add --no-cache tini
 
 ENV SERVER_NAME=:8080 \
