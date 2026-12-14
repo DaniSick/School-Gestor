@@ -8,6 +8,13 @@ All notable changes. Format based on [Keep a Changelog](https://keepachangelog.c
 - Spring Boot 4.2 / Java 25 reports service (`services/reports`): trial balance and general journal as JSON and PDF, 22 tests.
 - Reporting indexes migration (PostgreSQL does not index foreign keys automatically).
 - CI job for the Java service; CodeQL for Java; Dependabot for Maven.
+- Packaged Docker images (FrankenPHP app, Spring Boot reports), `compose.yaml` for Compose and Swarm,
+  MySQL and Swarm-secrets overlays, `*_FILE` secrets convention, migrations on boot with `--isolated`.
+- `docker.yml` workflow: image build, Trivy scan, Compose smoke tests (PostgreSQL + MySQL), GHCR publishing.
+
+### Changed
+- Sail moved to `compose.dev.yaml` (`SAIL_FILES`); `compose.yaml` is the packaged stack.
+- https URLs are forced only when `APP_URL` is https (fixes plain-HTTP deployments).
 
 ## [0.1.0] - 2026-12-14
 

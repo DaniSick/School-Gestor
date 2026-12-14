@@ -14,6 +14,8 @@ RUN ./mvnw -B -q package -DskipTests \
 
 # ---- runtime -----------------------------------------------------------------
 FROM eclipse-temurin:25-jre-alpine
+# Pull OS security fixes released after the base image was built (Trivy gate in CI).
+RUN apk upgrade --no-cache
 WORKDIR /app
 
 RUN addgroup -S -g 10001 reports && adduser -S -u 10001 -G reports -H reports
@@ -23,7 +25,8 @@ COPY --from=build --chown=reports:reports /src/extracted/spring-boot-loader/ ./
 COPY --from=build --chown=reports:reports /src/extracted/snapshot-dependencies/ ./
 COPY --from=build --chown=reports:reports /src/extracted/application/ ./
 
-COPY --chmod=0755 docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+RUN chmod 0755 /usr/local/bin/docker-entrypoint.sh
 
 USER 10001:10001
 EXPOSE 8080

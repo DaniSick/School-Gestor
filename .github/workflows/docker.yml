@@ -1,0 +1,130 @@
+name: Docker
+
+on:
+  pull_request:
+    branches: [demo, main]
+  push:
+    branches: [demo, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  images:
+    name: Image (${{ matrix.image }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: app
+            context: .
+            dockerfile: docker/app/Dockerfile
+          - image: reports
+            context: services/reports
+            dockerfile: services/reports/Dockerfile
+    env:
+      IMAGE: ghcr.io/danisick/ledgerflow-${{ matrix.image }}  # image names must be lowercase
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=ref,event=branch
+            type=sha,prefix=sha-
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+      - name: Build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
+          load: true
+          tags: ${{ env.IMAGE }}:ci
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image }}
+      - name: Vulnerability scan (fixable HIGH/CRITICAL)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ env.IMAGE }}:ci
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+      - name: Save image for the smoke test
+        run: docker save ${{ env.IMAGE }}:ci -o /tmp/${{ matrix.image }}.tar
+      - uses: actions/upload-artifact@v7
+        with:
+          name: image-${{ matrix.image }}
+          path: /tmp/${{ matrix.image }}.tar
+          retention-days: 1
+      - name: Push
+        if: github.event_name == 'push'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - if: github.event_name == 'push'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ matrix.image }}
+
+  smoke:
+    name: Compose smoke test (${{ matrix.db }})
+    needs: images
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        db: [pgsql, mysql]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: image-*
+          path: /tmp/images
+          merge-multiple: true
+      - name: Load images
+        run: for f in /tmp/images/*.tar; do docker load -i "$f"; done
+      - name: Start stack
+        run: |
+          cat > ci.env <<EOF
+          REGISTRY=ghcr.io/danisick
+          TAG=ci
+          APP_KEY=base64:$(openssl rand -base64 32)
+          APP_URL=http://localhost:8080
+          DB_PASSWORD=$(openssl rand -hex 16)
+          REPORTS_SERVICE_TOKEN=$(openssl rand -hex 32)
+          EOF
+          files="-f compose.yaml"
+          [ "${{ matrix.db }}" = mysql ] && files="$files -f compose.mysql.yaml"
+          echo "FILES=$files" >> "$GITHUB_ENV"
+          docker compose --env-file ci.env $files up -d --no-build --wait --wait-timeout 240
+      - name: Seed and exercise the app
+        run: |
+          docker compose --env-file ci.env $FILES exec -T app php artisan db:seed --force
+          curl -fsS http://localhost:8080/up
+          curl -fsS -o /dev/null -w 'login %{http_code}\n' http://localhost:8080/login
+          # Reports service reachable from the app with the shared token, through the internal network only
+          docker compose --env-file ci.env $FILES exec -T app php artisan tinker --execute='
+            $e = App\Models\Empresa::firstOrFail();
+            $r = app(App\Services\Reports\ReportsClient::class)->balanza($e, now()->startOfYear()->toDateString(), now()->toDateString(), true);
+            if (! isset($r["cuentas"])) { throw new RuntimeException("bad report"); }
+            echo "balanza ok: ".count($r["cuentas"])." cuentas\n";'
+      - name: Logs on failure
+        if: failure()
+        run: docker compose --env-file ci.env $FILES logs --tail 100

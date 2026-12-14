@@ -1,3 +1,6 @@
+# Development stack (Laravel Sail). Used through SAIL_FILES=compose.dev.yaml (see .env.example).
+# The packaged, production-like stack is compose.yaml.
+name: ledgerflow-dev
 services:
     laravel.test:
         build:

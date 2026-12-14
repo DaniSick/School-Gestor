@@ -14,6 +14,7 @@ comprobación*) and a general journal (*libro diario*) as screens or PDFs.
 | [Frontend](Frontend.md) | React + Inertia, atomic design, conventions |
 | [Reports service](Reports-Service.md) | Spring Boot microservice: design, API, tests |
 | [Development](Development.md) | Local setup, commands, tests |
+| [Deployment](Deployment.md) | Docker images, Compose and Swarm |
 | [CI/CD and Git workflow](CI-CD.md) | Pipelines, branch rules, release flow |
 | [Security](Security.md) | Controls in place and known gaps |
 | [Decision records](adr/README.md) | Why things are the way they are |
@@ -26,4 +27,5 @@ comprobación*) and a general journal (*libro diario*) as screens or PDFs.
 | UI | React 19 · TypeScript · Inertia.js 3 · Tailwind CSS 4 · Vite 8 |
 | Reports | Spring Boot 4.2 · Java 25 · JDBC · OpenPDF |
 | Database | PostgreSQL 18 (default) or MySQL 8 |
+| Runtime | Docker · FrankenPHP · Compose / Swarm · GHCR |
 | Tooling | pnpm · Pint · Rector · PHPUnit · GitHub Actions · CodeQL · Dependabot |
