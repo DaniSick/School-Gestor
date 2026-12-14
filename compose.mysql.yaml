@@ -1,0 +1,43 @@
+# Overlay: run LedgerFlow on MySQL 8.4 instead of PostgreSQL.
+#   docker compose -f compose.yaml -f compose.mysql.yaml up -d
+#   docker stack deploy -c compose.yaml -c compose.mysql.yaml ledgerflow
+# PostgreSQL keeps running but is unused; scale it to 0 in Swarm if you want
+# (docker service scale ledgerflow_pgsql=0).
+
+x-mysql-env: &mysql-env
+  DB_CONNECTION: mysql
+  DB_HOST: mysql
+  DB_PORT: "3306"
+
+services:
+  app:
+    environment: *mysql-env
+  queue:
+    environment: *mysql-env
+  scheduler:
+    environment: *mysql-env
+  reports:
+    environment: *mysql-env
+
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:-ledgerflow}
+      MYSQL_USER: ${DB_USERNAME:-ledgerflow}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$${MYSQL_USER} -p$${MYSQL_PASSWORD} --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    deploy:
+      restart_policy: { condition: on-failure }
+      placement:
+        constraints: [node.role == manager]
+
+volumes:
+  mysql-data:

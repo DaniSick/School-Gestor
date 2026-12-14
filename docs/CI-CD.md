@@ -29,6 +29,7 @@ checks, no force-push, no deletion.
 | `ci.yml` | PR and push to `demo`/`main` | Pint · tests on **PostgreSQL** and **MySQL** (migrate + seed + PHPUnit) · frontend typecheck + build · reports service `mvnw verify` · `composer audit` + `pnpm audit` |
 | `codeql.yml` | PR, push, weekly | CodeQL `security-extended` for JS/TS, Java and Actions |
 | `dependency-review.yml` | PR | Blocks new dependencies with high-severity advisories |
+| `docker.yml` | PR and push to `demo`/`main` | Builds app + reports images · Trivy scan · Compose smoke test on PostgreSQL and MySQL · pushes to GHCR on push |
 
 Dependabot opens weekly update PRs against `demo` (Composer, npm/pnpm, Maven, GitHub Actions, Docker).
 Third-party Actions are pinned to commit SHAs (CodeQL enforces it).

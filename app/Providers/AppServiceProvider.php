@@ -20,7 +20,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        if ($this->app->environment('production')) {
+        // Generate https URLs only when the public URL is https (e.g. behind a TLS-terminating proxy).
+        // Forcing it unconditionally broke plain-HTTP deployments such as `docker compose up` on localhost.
+        if (str_starts_with((string) config('app.url'), 'https://')) {
             URL::forceScheme('https');
         }
     }

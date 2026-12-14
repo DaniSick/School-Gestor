@@ -20,14 +20,21 @@ The `reports` container (Spring Boot) is built from `services/reports` the first
 
 Open http://localhost and sign in with `admin@example.com` / `password` (seeded, local only).
 
-> A fully packaged Docker Compose / Swarm setup is being introduced; this page will be updated with it.
+### Compose files
+
+| File | Purpose | How to use |
+|---|---|---|
+| `compose.dev.yaml` | Development with Laravel Sail (bind mounts, Vite, Mailpit, Selenium) | `./vendor/bin/sail …` (`SAIL_FILES=compose.dev.yaml` in `.env`) |
+| `compose.yaml` | Packaged, production-like stack | `docker compose up -d --build` — see [Deployment](Deployment.md) |
+| `compose.mysql.yaml` | Overlay: MySQL instead of PostgreSQL | add `-f compose.mysql.yaml` |
+| `compose.secrets.yaml` | Overlay: Docker Swarm secrets | `docker stack deploy -c compose.yaml -c compose.secrets.yaml` |
 
 ## Database
 
 | Target | Settings |
 |---|---|
 | PostgreSQL (default) | `DB_CONNECTION=pgsql`, `DB_HOST=pgsql`, `DB_PORT=5432` |
-| MySQL container | `COMPOSE_PROFILES=mysql`, `DB_CONNECTION=mysql`, `DB_HOST=mysql`, `DB_PORT=3306` |
+| MySQL container (Sail) | `COMPOSE_PROFILES=mysql`, `DB_CONNECTION=mysql`, `DB_HOST=mysql`, `DB_PORT=3306` |
 | External server/container | `DB_HOST=host.docker.internal` (or its host name) and its port |
 | SQLite (no Docker) | `DB_CONNECTION=sqlite`, comment out the other `DB_*` |
 

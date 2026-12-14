@@ -1,0 +1,155 @@
+# LedgerFlow — packaged stack.
+#
+#   docker compose up -d --build            # build images locally and start everything
+#   docker compose -f compose.yaml -f compose.mysql.yaml up -d   # use the MySQL container instead
+#   docker stack deploy -c compose.yaml ledgerflow                # Swarm (pre-built images; `build` ignored)
+#
+# Any other database (managed service, existing container): set DB_CONNECTION/DB_HOST/DB_PORT in .env.
+#
+# Configuration comes from .env (see .env.example). In Swarm, prefer secrets: set APP_KEY_FILE,
+# DB_PASSWORD_FILE and REPORTS_SERVICE_TOKEN_FILE to /run/secrets/<name> (see docs/Deployment.md).
+
+
+x-app-image: &app-image
+  image: ${REGISTRY:-ghcr.io/danisick}/ledgerflow-app:${TAG:-latest}
+
+x-app-env: &app-env
+  APP_NAME: ${APP_NAME:-LedgerFlow}
+  APP_ENV: ${APP_ENV:-production}
+  APP_DEBUG: ${APP_DEBUG:-false}
+  APP_URL: ${APP_URL:-http://localhost:8080}
+  APP_KEY: ${APP_KEY:-}
+  APP_KEY_FILE: ${APP_KEY_FILE:-}
+  APP_LOCALE: ${APP_LOCALE:-es}
+  DB_CONNECTION: ${DB_CONNECTION:-pgsql}
+  DB_HOST: ${DB_HOST:-pgsql}
+  DB_PORT: ${DB_PORT:-5432}
+  DB_DATABASE: ${DB_DATABASE:-ledgerflow}
+  DB_USERNAME: ${DB_USERNAME:-ledgerflow}
+  DB_PASSWORD: ${DB_PASSWORD:-}
+  DB_PASSWORD_FILE: ${DB_PASSWORD_FILE:-}
+  SESSION_DRIVER: redis
+  CACHE_STORE: redis
+  QUEUE_CONNECTION: redis
+  REDIS_CLIENT: phpredis
+  REDIS_HOST: redis
+  INERTIA_SSR_ENABLED: "false"
+  REPORTS_SERVICE_URL: http://reports:8080
+  REPORTS_SERVICE_TOKEN: ${REPORTS_SERVICE_TOKEN:-}
+  REPORTS_SERVICE_TOKEN_FILE: ${REPORTS_SERVICE_TOKEN_FILE:-}
+
+x-deploy: &deploy
+  restart_policy:
+    condition: on-failure
+    max_attempts: 5
+  update_config:
+    order: start-first
+    failure_action: rollback
+
+services:
+  app:
+    <<: *app-image
+    build:
+      context: .
+      dockerfile: docker/app/Dockerfile
+    environment:
+      <<: *app-env
+      RUN_MIGRATIONS: ${RUN_MIGRATIONS:-true}
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    depends_on: [redis]
+    networks: [frontend, backend]
+    restart: unless-stopped
+    deploy:
+      <<: *deploy
+      replicas: ${APP_REPLICAS:-1}
+      resources:
+        limits: { cpus: "1.0", memory: 512M }
+
+  queue:
+    <<: *app-image
+    command: ["php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--max-time=3600"]
+    environment: *app-env
+    depends_on: [app]
+    networks: [backend]
+    restart: unless-stopped
+    healthcheck:
+      disable: true
+    deploy:
+      <<: *deploy
+      replicas: 1
+
+  scheduler:
+    <<: *app-image
+    command: ["php", "artisan", "schedule:work"]
+    environment: *app-env
+    depends_on: [app]
+    networks: [backend]
+    restart: unless-stopped
+    healthcheck:
+      disable: true
+    deploy:
+      <<: *deploy
+      replicas: 1
+
+  reports:
+    image: ${REGISTRY:-ghcr.io/danisick}/ledgerflow-reports:${TAG:-latest}
+    build:
+      context: services/reports
+    environment:
+      DB_CONNECTION: ${DB_CONNECTION:-pgsql}
+      DB_HOST: ${DB_HOST:-pgsql}
+      DB_PORT: ${DB_PORT:-5432}
+      DB_DATABASE: ${DB_DATABASE:-ledgerflow}
+      DB_USERNAME: ${REPORTS_DB_USERNAME:-${DB_USERNAME:-ledgerflow}}
+      DB_PASSWORD: ${REPORTS_DB_PASSWORD:-${DB_PASSWORD:-}}
+      REPORTS_SERVICE_TOKEN: ${REPORTS_SERVICE_TOKEN:-}
+    # Internal only: no published port.
+    networks: [backend]
+    restart: unless-stopped
+    deploy:
+      <<: *deploy
+      replicas: ${REPORTS_REPLICAS:-1}
+      resources:
+        limits: { cpus: "1.0", memory: 768M }
+
+  pgsql:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-ledgerflow}
+      POSTGRES_USER: ${DB_USERNAME:-ledgerflow}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    volumes:
+      - pgsql-data:/var/lib/postgresql
+    networks: [backend]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    deploy:
+      <<: *deploy
+      placement:
+        constraints: [node.role == manager]
+
+  redis:
+    image: redis:8-alpine
+    command: ["redis-server", "--save", "60", "1", "--appendonly", "no"]
+    volumes:
+      - redis-data:/data
+    networks: [backend]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+networks:
+  frontend:
+  backend:
+
+volumes:
+  pgsql-data:
+  redis-data:
