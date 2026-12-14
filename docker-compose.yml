@@ -22,15 +22,36 @@ services:
         networks:
             - sail
         depends_on:
-            - mysql
+            - pgsql
             - redis
             - meilisearch
             - mailpit
             - selenium
+    pgsql:
+        image: 'postgres:18-alpine'
+        ports:
+            - '${FORWARD_DB_PORT:-5432}:5432'
+        environment:
+            PGPASSWORD: '${DB_PASSWORD:-secret}'
+            POSTGRES_DB: '${DB_DATABASE}'
+            POSTGRES_USER: '${DB_USERNAME}'
+            POSTGRES_PASSWORD: '${DB_PASSWORD:-secret}'
+        volumes:
+            - 'sail-pgsql:/var/lib/postgresql'
+            - './vendor/laravel/sail/database/pgsql/create-testing-database.sql:/docker-entrypoint-initdb.d/10-create-testing-database.sql'
+        networks:
+            - sail
+        healthcheck:
+            test: ["CMD", "pg_isready", "-q", "-d", "${DB_DATABASE}", "-U", "${DB_USERNAME}"]
+            retries: 3
+            timeout: 5s
+    # Opcional: COMPOSE_PROFILES=mysql en .env (o `sail --profile mysql up -d`)
     mysql:
         image: 'mysql/mysql-server:8.0'
+        profiles:
+            - mysql
         ports:
-            - '${FORWARD_DB_PORT:-3306}:3306'
+            - '${FORWARD_MYSQL_PORT:-3306}:3306'
         environment:
             MYSQL_ROOT_PASSWORD: '${DB_PASSWORD}'
             MYSQL_ROOT_HOST: '%'
@@ -104,6 +125,8 @@ networks:
     sail:
         driver: bridge
 volumes:
+    sail-pgsql:
+        driver: local
     sail-mysql:
         driver: local
     sail-redis:
