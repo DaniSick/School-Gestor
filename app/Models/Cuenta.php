@@ -2,14 +2,14 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+#[Fillable(['empresa_id', 'parent_id', 'numero', 'nombre', 'tipo', 'haber', 'cargo'])]
 class Cuenta extends Model
 {
     use HasFactory;
-
-    protected $fillable = ['empresa_id', 'parent_id', 'numero', 'nombre', 'tipo', 'haber', 'cargo'];
 
     public function empresa()
     {

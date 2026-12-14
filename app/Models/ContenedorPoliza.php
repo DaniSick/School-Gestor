@@ -2,24 +2,24 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+#[Fillable([
+    'empresa_id',
+    'tipo_poliza_id',
+    'descripcion',
+    'fecha',
+    'total_cargos',
+    'total_abonos',
+    'finalizado',
+])]
+#[Table(name: 'contenedores_polizas')]
 class ContenedorPoliza extends Model
 {
     use HasFactory;
-
-    protected $table = 'contenedores_polizas';
-
-    protected $fillable = [
-        'empresa_id',
-        'tipo_poliza_id',
-        'descripcion',
-        'fecha',
-        'total_cargos',
-        'total_abonos',
-        'finalizado',
-    ];
 
     protected $casts = [
         'fecha' => 'date',

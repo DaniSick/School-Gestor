@@ -105,8 +105,5 @@ jobs:
         with:
           node-version: '22'
       - run: composer install --no-interaction --prefer-dist --no-progress --no-scripts
-      - name: composer audit
-        # Laravel 11 has advisories only fixed in 12.x/13.x; enforced after the framework upgrade.
-        continue-on-error: true
-        run: composer audit
+      - run: composer audit
       - run: npm audit --audit-level=high

@@ -2,14 +2,14 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+#[Fillable(['nombre', 'parent_id', 'ruta'])]
 class Menu extends Model
 {
     use HasFactory;
-
-    protected $fillable = ['nombre', 'parent_id', 'ruta'];
 
     public function children()
     {

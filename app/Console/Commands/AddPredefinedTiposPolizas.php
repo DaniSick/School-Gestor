@@ -3,24 +3,14 @@
 namespace App\Console\Commands;
 
 use App\Models\Empresa;
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
+#[Description('Agrega tipos de pólizas predefinidas a todas las empresas existentes')]
+#[Signature('polizas:add-predefined')]
 class AddPredefinedTiposPolizas extends Command
 {
-    /**
-     * The name and signature of the console command.
-     *
-     * @var string
-     */
-    protected $signature = 'polizas:add-predefined';
-
-    /**
-     * The console command description.
-     *
-     * @var string
-     */
-    protected $description = 'Agrega tipos de pólizas predefinidas a todas las empresas existentes';
-
     /**
      * Execute the console command.
      *

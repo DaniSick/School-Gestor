@@ -2,25 +2,15 @@
 
 namespace App\Console\Commands;
 
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Artisan;
 
+#[Description('Configura el sistema de reportes actualizando los menús y componentes necesarios')]
+#[Signature('reports:setup')]
 class SetupReportSystem extends Command
 {
-    /**
-     * The name and signature of the console command.
-     *
-     * @var string
-     */
-    protected $signature = 'reports:setup';
-
-    /**
-     * The console command description.
-     *
-     * @var string
-     */
-    protected $description = 'Configura el sistema de reportes actualizando los menús y componentes necesarios';
-
     /**
      * Execute the console command.
      */

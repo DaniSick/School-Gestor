@@ -13,5 +13,5 @@ return RectorConfig::configure()
         __DIR__.'/tests',
     ])
     ->withSets([
-        LaravelSetList::LARAVEL_120,
+        LaravelSetList::LARAVEL_130,
     ]);
