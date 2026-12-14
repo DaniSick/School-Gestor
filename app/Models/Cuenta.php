@@ -37,7 +37,7 @@ class Cuenta extends Model
         $this->cargo += $cargo;
         $this->haber += $abono;
         $this->save();
-        
+
         // Si tiene padre, actualizar también el saldo del padre
         if ($this->parent_id) {
             $this->parent->actualizarSaldo($cargo, $abono);

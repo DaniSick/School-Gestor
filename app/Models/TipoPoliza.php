@@ -10,6 +10,7 @@ class TipoPoliza extends Model
     use HasFactory;
 
     protected $table = 'tipos_polizas'; // Asegúrate de que el nombre coincida exactamente con el de la base de datos
+
     protected $fillable = ['empresa_id', 'tipo', 'descripcion'];
 
     public function empresa()

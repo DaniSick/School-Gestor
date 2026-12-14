@@ -2,13 +2,15 @@
 
 namespace App\Livewire;
 
-use Livewire\Component;
 use App\Models\TipoPoliza;
+use Livewire\Component;
 
 class TipoPolizaCreate extends Component
 {
     public $empresa_id;
+
     public $tipo;
+
     public $descripcion;
 
     public function mount($empresa_id)
@@ -30,6 +32,7 @@ class TipoPolizaCreate extends Component
         ]);
 
         session()->flash('success', 'Tipo de póliza creado con éxito.');
+
         return redirect()->route('tipos-polizas.view', ['empresa_id' => $this->empresa_id]);
     }
 

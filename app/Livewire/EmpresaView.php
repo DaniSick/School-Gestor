@@ -2,8 +2,8 @@
 
 namespace App\Livewire;
 
-use Livewire\Component;
 use App\Models\Empresa;
+use Livewire\Component;
 
 class EmpresaView extends Component
 {

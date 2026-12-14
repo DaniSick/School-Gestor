@@ -2,12 +2,13 @@
 
 namespace App\Livewire;
 
-use Livewire\Component;
 use App\Models\Cuenta;
+use Livewire\Component;
 
 class CuentasView extends Component
 {
     public $cuentas;
+
     public $empresa_id;
 
     public function mount($empresa_id)

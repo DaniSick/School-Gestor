@@ -7,6 +7,7 @@ use Livewire\Component;
 class PolizasView extends Component
 {
     public $empresa_id;
+
     public $cuenta_id;
 
     public function mount($empresa_id, $cuenta_id)
