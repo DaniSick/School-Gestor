@@ -2,18 +2,20 @@
 
 namespace App\Livewire\Auth;
 
-use Livewire\Component;
 use Illuminate\Support\Facades\Auth;
+use Livewire\Component;
 
 class LoginForm extends Component
 {
-    public $email, $password;
+    public $email;
+
+    public $password;
 
     public function login()
     {
         $this->validate([
             'email' => 'required|email',
-            'password' => 'required'
+            'password' => 'required',
         ]);
 
         if (Auth::attempt(['email' => $this->email, 'password' => $this->password])) {

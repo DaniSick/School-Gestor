@@ -2,13 +2,14 @@
 
 namespace App\Livewire;
 
-use Livewire\Component;
 use App\Models\ContenedorPoliza;
 use App\Models\Empresa;
+use Livewire\Component;
 
 class ContenedoresPolizasView extends Component
 {
     public $empresa_id;
+
     public $contenedores;
 
     public function mount($empresa_id)
@@ -28,23 +29,24 @@ class ContenedoresPolizasView extends Component
     public function delete($id)
     {
         $contenedor = ContenedorPoliza::findOrFail($id);
-        
+
         if ($contenedor->finalizado) {
             session()->flash('error', 'No se puede eliminar un contenedor finalizado.');
+
             return;
         }
-        
+
         try {
             // Eliminar primero las líneas del contenedor para evitar errores de integridad
             $contenedor->lineasPolizas()->delete();
             // Luego eliminar el contenedor
             $contenedor->delete();
-            
+
             session()->flash('success', 'Contenedor y sus líneas eliminados con éxito.');
         } catch (\Exception $e) {
-            session()->flash('error', 'Error al eliminar el contenedor: ' . $e->getMessage());
+            session()->flash('error', 'Error al eliminar el contenedor: '.$e->getMessage());
         }
-        
+
         $this->cargarContenedores();
     }
 

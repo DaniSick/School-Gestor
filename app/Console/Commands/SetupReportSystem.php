@@ -27,26 +27,26 @@ class SetupReportSystem extends Command
     public function handle()
     {
         $this->info('Iniciando configuración del sistema de reportes...');
-        
+
         // Verificar si el paquete DomPDF está instalado
-        if (!class_exists('Barryvdh\DomPDF\ServiceProvider')) {
+        if (! class_exists('Barryvdh\DomPDF\ServiceProvider')) {
             $this->warn('El paquete DomPDF no está instalado. Se intentará instalar...');
-            
+
             // Intentar instalar el paquete DomPDF
             $this->info('Ejecutando: composer require barryvdh/laravel-dompdf');
             exec('composer require barryvdh/laravel-dompdf');
-            
+
             $this->info('Paquete instalado. Recuerda agregar el service provider y facade al archivo config/app.php');
         } else {
             $this->info('El paquete DomPDF ya está instalado.');
         }
-        
+
         // Actualizar los menús
         $this->info('Ejecutando: php artisan db:seed --class=MenuSeeder');
         Artisan::call('db:seed', ['--class' => 'MenuSeeder']);
-        
+
         $this->info('Sistema de reportes configurado correctamente.');
-        
+
         return Command::SUCCESS;
     }
 }

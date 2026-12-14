@@ -2,14 +2,17 @@
 
 namespace App\Livewire;
 
-use Livewire\Component;
 use App\Models\TipoPoliza;
+use Livewire\Component;
 
 class TipoPolizaEdit extends Component
 {
     public $tipoPolizaId;
+
     public $empresa_id;
+
     public $tipo;
+
     public $descripcion;
 
     public function mount($id)
@@ -35,6 +38,7 @@ class TipoPolizaEdit extends Component
         ]);
 
         session()->flash('success', 'Tipo de póliza actualizado con éxito.');
+
         return redirect()->route('tipos-polizas.view', ['empresa_id' => $this->empresa_id]);
     }
 

@@ -2,12 +2,22 @@
 
 namespace App\Livewire;
 
-use Livewire\Component;
 use App\Models\Cuenta;
+use Livewire\Component;
 
 class CuentaCreate extends Component
 {
-    public $empresa_id, $numero, $nombre, $tipo, $parent_id, $fondo;
+    public $empresa_id;
+
+    public $numero;
+
+    public $nombre;
+
+    public $tipo;
+
+    public $parent_id;
+
+    public $fondo;
 
     public function save()
     {
@@ -30,6 +40,7 @@ class CuentaCreate extends Component
         ]);
 
         session()->flash('success', 'Cuenta creada con éxito.');
+
         return redirect()->route('cuentas.view', ['empresa_id' => $this->empresa_id]);
     }
 

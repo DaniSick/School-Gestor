@@ -2,12 +2,28 @@
 
 namespace App\Livewire;
 
-use Livewire\Component;
 use App\Models\Empresa;
+use Livewire\Component;
 
 class EmpresaCreate extends Component
 {
-    public $nombre, $razon_social, $rfc, $direccion, $telefono, $email, $representante_legal, $fecha_creacion, $estatus = true;
+    public $nombre;
+
+    public $razon_social;
+
+    public $rfc;
+
+    public $direccion;
+
+    public $telefono;
+
+    public $email;
+
+    public $representante_legal;
+
+    public $fecha_creacion;
+
+    public $estatus = true;
 
     public function save()
     {
@@ -36,11 +52,12 @@ class EmpresaCreate extends Component
 
         // Cargar cuentas predeterminadas
         $empresa->cargarCuentasPredeterminadas();
-        
+
         // Cargar tipos de pólizas predeterminados
         $empresa->cargarTiposPolizasPredeterminados();
 
         session()->flash('success', 'Empresa registrada con éxito.');
+
         return redirect()->route('empresas.view');
     }
 

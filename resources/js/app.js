@@ -1,26 +1,22 @@
 import './bootstrap';
-import { Eye, EyeSlash } from 'phosphor-icons';
+import 'phosphor-icons';
+
+// phosphor-icons v1 exposes icons as CSS classes (ph-*), not as JS exports.
+const setIcon = (container, name) => {
+    if (!container) return;
+    container.innerHTML = `<i class="ph-${name} text-2xl text-gray-500"></i>`;
+};
 
 window.togglePasswordVisibility = (inputId) => {
     const input = document.getElementById(inputId);
     const icon = document.getElementById(`${inputId}-icon`);
+    const show = input.type === 'password';
 
-    if (input.type === 'password') {
-        input.type = 'text';
-        icon.innerHTML = '';
-        icon.appendChild(EyeSlash({ size: 24, color: '#6b7280' })); // EyeSlash icon
-    } else {
-        input.type = 'password';
-        icon.innerHTML = '';
-        icon.appendChild(Eye({ size: 24, color: '#6b7280' })); // Eye icon
-    }
+    input.type = show ? 'text' : 'password';
+    setIcon(icon, show ? 'eye-slash' : 'eye');
 };
 
-// Set initial icons
 document.addEventListener('DOMContentLoaded', () => {
-    const loginIcon = document.getElementById('login-password-icon');
-    const registerIcon = document.getElementById('register-password-icon');
-
-    if (loginIcon) loginIcon.appendChild(Eye({ size: 24, color: '#6b7280' }));
-    if (registerIcon) registerIcon.appendChild(Eye({ size: 24, color: '#6b7280' }));
+    setIcon(document.getElementById('login-password-icon'), 'eye');
+    setIcon(document.getElementById('register-password-icon'), 'eye');
 });

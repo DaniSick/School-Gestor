@@ -2,8 +2,8 @@
 
 namespace App\Console\Commands;
 
-use Illuminate\Console\Command;
 use App\Models\Empresa;
+use Illuminate\Console\Command;
 
 class AddPredefinedTiposPolizas extends Command
 {
@@ -29,21 +29,22 @@ class AddPredefinedTiposPolizas extends Command
     public function handle()
     {
         $empresas = Empresa::all();
-        
+
         if ($empresas->isEmpty()) {
             $this->info('No hay empresas registradas.');
+
             return Command::SUCCESS;
         }
-        
+
         $count = 0;
-        
+
         foreach ($empresas as $empresa) {
             $empresa->cargarTiposPolizasPredeterminados();
             $count++;
         }
-        
+
         $this->info("Se han agregado tipos de pólizas predefinidas a {$count} empresas.");
-        
+
         return Command::SUCCESS;
     }
 }

@@ -2,13 +2,25 @@
 
 namespace App\Livewire\Auth;
 
-use Livewire\Component;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use Livewire\Component;
 
 class RegisterForm extends Component
 {
-    public $name, $ap1, $ap2, $email, $curp, $sexo, $password;
+    public $name;
+
+    public $ap1;
+
+    public $ap2;
+
+    public $email;
+
+    public $curp;
+
+    public $sexo;
+
+    public $password;
 
     public function register()
     {
@@ -34,6 +46,7 @@ class RegisterForm extends Component
         ]);
 
         session()->flash('success', 'Usuario registrado con éxito. Por favor, inicia sesión.');
+
         return redirect()->route('login');
     }
 

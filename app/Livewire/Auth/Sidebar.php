@@ -2,8 +2,8 @@
 
 namespace App\Livewire\Auth;
 
-use Livewire\Component;
 use App\Models\Menu;
+use Livewire\Component;
 
 class Sidebar extends Component
 {

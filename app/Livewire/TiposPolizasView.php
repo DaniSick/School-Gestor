@@ -2,13 +2,14 @@
 
 namespace App\Livewire;
 
-use Livewire\Component;
-use App\Models\TipoPoliza;
 use App\Models\Empresa;
+use App\Models\TipoPoliza;
+use Livewire\Component;
 
 class TiposPolizasView extends Component
 {
     public $empresa_id;
+
     public $tiposPolizas;
 
     public function mount($empresa_id)

@@ -2,12 +2,24 @@
 
 namespace App\Livewire;
 
-use Livewire\Component;
 use App\Models\Cuenta;
+use Livewire\Component;
 
 class CuentaEdit extends Component
 {
-    public $cuentaId, $empresa_id, $numero, $nombre, $tipo, $parent_id, $fondo;
+    public $cuentaId;
+
+    public $empresa_id;
+
+    public $numero;
+
+    public $nombre;
+
+    public $tipo;
+
+    public $parent_id;
+
+    public $fondo;
 
     public function mount($id)
     {
@@ -25,7 +37,7 @@ class CuentaEdit extends Component
     {
         $this->validate([
             'empresa_id' => 'required|exists:empresas,id',
-            'numero' => 'required|string|unique:cuentas,numero,' . $this->cuentaId . ',id,empresa_id,' . $this->empresa_id,
+            'numero' => 'required|string|unique:cuentas,numero,'.$this->cuentaId.',id,empresa_id,'.$this->empresa_id,
             'nombre' => 'required|string',
             'tipo' => 'required|in:acumulativa,detalle',
             'parent_id' => 'nullable|exists:cuentas,id',
@@ -43,6 +55,7 @@ class CuentaEdit extends Component
         ]);
 
         session()->flash('success', 'Cuenta actualizada con éxito.');
+
         return redirect()->route('cuentas.view', ['empresa_id' => $this->empresa_id]);
     }
 

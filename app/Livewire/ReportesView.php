@@ -2,15 +2,19 @@
 
 namespace App\Livewire;
 
-use Livewire\Component;
 use App\Models\Empresa;
+use Livewire\Component;
 
 class ReportesView extends Component
 {
     public $empresa_id;
+
     public $tipo_reporte = 'balanza';
+
     public $fecha_inicio;
+
     public $fecha_fin;
+
     public $mostrar_cuentas_sin_movimientos = false;
 
     public function mount($empresa_id = null)
@@ -27,13 +31,13 @@ class ReportesView extends Component
                 'empresa_id' => $this->empresa_id,
                 'fecha_inicio' => $this->fecha_inicio,
                 'fecha_fin' => $this->fecha_fin,
-                'mostrar_sin_movimientos' => $this->mostrar_cuentas_sin_movimientos ? 1 : 0
+                'mostrar_sin_movimientos' => $this->mostrar_cuentas_sin_movimientos ? 1 : 0,
             ]);
         } else {
             return redirect()->route('reportes.diario', [
                 'empresa_id' => $this->empresa_id,
                 'fecha_inicio' => $this->fecha_inicio,
-                'fecha_fin' => $this->fecha_fin
+                'fecha_fin' => $this->fecha_fin,
             ]);
         }
     }
@@ -41,7 +45,7 @@ class ReportesView extends Component
     public function render()
     {
         return view('livewire.reportes-view', [
-            'empresas' => Empresa::all()
+            'empresas' => Empresa::all(),
         ]);
     }
 }

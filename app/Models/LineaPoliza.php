@@ -10,13 +10,13 @@ class LineaPoliza extends Model
     use HasFactory;
 
     protected $table = 'lineas_polizas';
-    
+
     protected $fillable = [
-        'contenedor_poliza_id', 
-        'cuenta_id', 
-        'descripcion', 
-        'cargo', 
-        'abono'
+        'contenedor_poliza_id',
+        'cuenta_id',
+        'descripcion',
+        'cargo',
+        'abono',
     ];
 
     public function contenedorPoliza()
@@ -28,18 +28,18 @@ class LineaPoliza extends Model
     {
         return $this->belongsTo(Cuenta::class);
     }
-    
+
     // Cuando se crea o actualiza una línea, actualizar los totales del contenedor
     protected static function booted()
     {
         static::created(function ($lineaPoliza) {
             $lineaPoliza->contenedorPoliza->actualizarTotales();
         });
-        
+
         static::updated(function ($lineaPoliza) {
             $lineaPoliza->contenedorPoliza->actualizarTotales();
         });
-        
+
         static::deleted(function ($lineaPoliza) {
             $lineaPoliza->contenedorPoliza->actualizarTotales();
         });

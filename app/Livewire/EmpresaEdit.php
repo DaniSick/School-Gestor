@@ -2,12 +2,30 @@
 
 namespace App\Livewire;
 
-use Livewire\Component;
 use App\Models\Empresa;
+use Livewire\Component;
 
 class EmpresaEdit extends Component
 {
-    public $empresaId, $nombre, $razon_social, $rfc, $direccion, $telefono, $email, $representante_legal, $fecha_creacion, $estatus;
+    public $empresaId;
+
+    public $nombre;
+
+    public $razon_social;
+
+    public $rfc;
+
+    public $direccion;
+
+    public $telefono;
+
+    public $email;
+
+    public $representante_legal;
+
+    public $fecha_creacion;
+
+    public $estatus;
 
     public function mount($id)
     {
@@ -27,9 +45,9 @@ class EmpresaEdit extends Component
     public function update()
     {
         $this->validate([
-            'nombre' => 'required|string|unique:empresas,nombre,' . $this->empresaId,
+            'nombre' => 'required|string|unique:empresas,nombre,'.$this->empresaId,
             'razon_social' => 'required|string',
-            'rfc' => 'required|string|unique:empresas,rfc,' . $this->empresaId,
+            'rfc' => 'required|string|unique:empresas,rfc,'.$this->empresaId,
             'direccion' => 'required|string',
             'telefono' => 'required|string',
             'email' => 'required|email',
@@ -51,6 +69,7 @@ class EmpresaEdit extends Component
         ]);
 
         session()->flash('success', 'Empresa actualizada con éxito.');
+
         return redirect()->route('empresas.view');
     }
 

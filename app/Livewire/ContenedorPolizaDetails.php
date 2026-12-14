@@ -2,12 +2,13 @@
 
 namespace App\Livewire;
 
-use Livewire\Component;
 use App\Models\ContenedorPoliza;
+use Livewire\Component;
 
 class ContenedorPolizaDetails extends Component
 {
     public $contenedor;
+
     public $lineas;
 
     public function mount($id)
