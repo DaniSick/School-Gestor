@@ -5,6 +5,13 @@ All notable changes. Format based on [Keep a Changelog](https://keepachangelog.c
 ## [Unreleased]
 
 ### Added
+- Spring Boot 4.2 / Java 25 reports service (`services/reports`): trial balance and general journal as JSON and PDF, 22 tests.
+- Reporting indexes migration (PostgreSQL does not index foreign keys automatically).
+- CI job for the Java service; CodeQL for Java; Dependabot for Maven.
+
+## [0.1.0] - 2026-12-14
+
+### Added
 - Inertia + React 19 + TypeScript frontend with atomic design (replaces Livewire/Blade).
 - Company-scoped nested routes with `scopeBindings()`; company switcher.
 - `PolizaService`: transactional posting, balance roll-up to ancestors, reversal on edit.

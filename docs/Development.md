@@ -15,6 +15,9 @@ composer install
 pnpm install && pnpm dev             # or: pnpm build
 ```
 
+The `reports` container (Spring Boot) is built from `services/reports` the first time; set
+`REPORTS_SERVICE_TOKEN` in `.env` to any long random string (`openssl rand -hex 32`).
+
 Open http://localhost and sign in with `admin@example.com` / `password` (seeded, local only).
 
 > A fully packaged Docker Compose / Swarm setup is being introduced; this page will be updated with it.
@@ -37,6 +40,10 @@ Migrations use only Laravel's schema builder, so they run unchanged on every eng
 ./vendor/bin/pint             # code style (CI runs pint --test)
 ./vendor/bin/rector --dry-run # framework upgrade rules
 pnpm typecheck                # TypeScript
+
+# Reports service (no local JDK needed)
+cd services/reports && docker run --rm -v "$PWD":/app -v ledgerflow-reports-m2:/root/.m2 -w /app \
+  maven:3-eclipse-temurin-25 ./mvnw -B verify
 ```
 
 The feature tests cover authentication (rate limiting, session fixation, role escalation), company
