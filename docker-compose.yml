@@ -23,10 +23,27 @@ services:
             - sail
         depends_on:
             - pgsql
+            - reports
             - redis
             - meilisearch
             - mailpit
             - selenium
+    reports:
+        build:
+            context: ./services/reports
+        image: 'ledgerflow-reports:dev'
+        environment:
+            DB_CONNECTION: '${DB_CONNECTION}'
+            DB_HOST: '${DB_HOST}'
+            DB_PORT: '${DB_PORT}'
+            DB_DATABASE: '${DB_DATABASE}'
+            DB_USERNAME: '${DB_USERNAME}'
+            DB_PASSWORD: '${DB_PASSWORD}'
+            REPORTS_SERVICE_TOKEN: '${REPORTS_SERVICE_TOKEN}'
+        networks:
+            - sail
+        depends_on:
+            - pgsql
     pgsql:
         image: 'postgres:18-alpine'
         ports:

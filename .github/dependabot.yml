@@ -22,3 +22,14 @@ updates:
     directory: /
     target-branch: demo
     schedule: { interval: monthly }
+  - package-ecosystem: maven
+    directory: /services/reports
+    target-branch: demo
+    schedule: { interval: weekly }
+    groups:
+      maven-minor:
+        update-types: [minor, patch]
+  - package-ecosystem: docker
+    directory: /services/reports
+    target-branch: demo
+    schedule: { interval: monthly }
