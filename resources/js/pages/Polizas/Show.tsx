@@ -5,9 +5,9 @@ import { PageHeader } from '@/components/molecules';
 import { DataTable } from '@/components/organisms';
 import { formatDate } from '@/lib/format';
 import { routes } from '@/lib/routes';
-import type { EmpresaRef, LineaPoliza, Poliza } from '@/types';
+import type { EmpresaRef, LineaPoliza, PolizaDetalle } from '@/types';
 
-export default function PolizaShow({ empresa, poliza }: { empresa: EmpresaRef; poliza: Poliza }) {
+export default function PolizaShow({ empresa, poliza }: { empresa: EmpresaRef; poliza: PolizaDetalle }) {
     return (
         <>
             <Head title={`Póliza #${poliza.id}`} />
@@ -27,7 +27,7 @@ export default function PolizaShow({ empresa, poliza }: { empresa: EmpresaRef; p
                 </div>
                 <div>
                     <p className="text-slate-500">Tipo</p>
-                    <Badge tone="info">{poliza.tipo_poliza?.tipo}</Badge> {poliza.tipo_poliza?.descripcion}
+                    <Badge tone="info">{poliza.tipo.tipo}</Badge> {poliza.tipo.descripcion}
                 </div>
                 <div>
                     <p className="text-slate-500">Estado</p>
@@ -35,16 +35,16 @@ export default function PolizaShow({ empresa, poliza }: { empresa: EmpresaRef; p
                 </div>
                 <div>
                     <p className="text-slate-500">Total</p>
-                    <Money value={poliza.total_cargos} className="font-medium" />
+                    <Money value={poliza.totalCargos} className="font-medium" />
                 </div>
             </Card>
             <DataTable<LineaPoliza>
-                rows={poliza.lineas_polizas ?? []}
+                rows={poliza.lineas}
                 rowKey={(l) => l.id}
                 empty="Sin líneas."
                 columns={[
-                    { header: 'Cuenta', cell: (l) => <span className="font-mono">{l.cuenta?.numero}</span> },
-                    { header: 'Nombre', cell: (l) => l.cuenta?.nombre },
+                    { header: 'Cuenta', cell: (l) => <span className="font-mono">{l.cuenta.numero}</span> },
+                    { header: 'Nombre', cell: (l) => l.cuenta.nombre },
                     { header: 'Concepto', cell: (l) => l.descripcion ?? '—' },
                     { header: 'Cargo', align: 'right', cell: (l) => <Money value={l.cargo} /> },
                     { header: 'Abono', align: 'right', cell: (l) => <Money value={l.abono} /> },
@@ -55,10 +55,10 @@ export default function PolizaShow({ empresa, poliza }: { empresa: EmpresaRef; p
                             Totales
                         </td>
                         <td className="px-4 py-3 text-right">
-                            <Money value={poliza.total_cargos} />
+                            <Money value={poliza.totalCargos} />
                         </td>
                         <td className="px-4 py-3 text-right">
-                            <Money value={poliza.total_abonos} />
+                            <Money value={poliza.totalAbonos} />
                         </td>
                     </tr>
                 }

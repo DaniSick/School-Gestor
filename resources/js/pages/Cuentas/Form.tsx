@@ -7,7 +7,7 @@ import type { Cuenta, CuentaRef, EmpresaRef, TipoCuenta } from '@/types';
 
 interface Props {
     empresa: EmpresaRef;
-    cuenta?: Pick<Cuenta, 'id' | 'numero' | 'nombre' | 'tipo' | 'parent_id'>;
+    cuenta?: Pick<Cuenta, 'id' | 'numero' | 'nombre' | 'tipo' | 'parentId'>;
     padres: CuentaRef[];
 }
 
@@ -16,12 +16,12 @@ export default function CuentaFormPage({ empresa, cuenta, padres }: Props) {
         numero: cuenta?.numero ?? '',
         nombre: cuenta?.nombre ?? '',
         tipo: (cuenta?.tipo ?? 'detalle') as TipoCuenta,
-        parent_id: cuenta?.parent_id ? String(cuenta.parent_id) : '',
+        parent_id: cuenta?.parentId ? String(cuenta.parentId) : '',
     });
 
     const submit = (e: FormEvent) => {
         e.preventDefault();
-        form.transform((d) => ({ ...d, parent_id: d.parent_id || null }) as never);
+        form.transform((d) => ({ ...d, parent_id: d.parent_id ? Number(d.parent_id) : null }) as never);
         if (cuenta) form.put(routes.cuentas.show(empresa.id, cuenta.id));
         else form.post(routes.cuentas.index(empresa.id));
     };

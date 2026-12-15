@@ -35,11 +35,11 @@ return [
         ],
     ],
 
-    // Spring Boot reporting microservice (services/reports).
-    'reports' => [
-        'url' => env('REPORTS_SERVICE_URL'),
-        'token' => env('REPORTS_SERVICE_TOKEN'),
-        'timeout' => env('REPORTS_SERVICE_TIMEOUT', 8),
+    // Accounting core (services/ledger-core, Spring Boot).
+    'ledger_core' => [
+        'url' => env('LEDGER_CORE_URL'),
+        'token' => env('LEDGER_CORE_TOKEN'),
+        'timeout' => env('LEDGER_CORE_TIMEOUT', 8),
     ],
 
 ];

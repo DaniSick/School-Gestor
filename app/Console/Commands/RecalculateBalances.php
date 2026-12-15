@@ -2,29 +2,35 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Empresa;
-use App\Services\AccountBalances;
+use App\Ledger\Contracts\Companies;
+use App\Ledger\Exceptions\LedgerException;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
 #[Signature('ledger:recalculate-balances {empresa? : Company id (all companies when omitted)}')]
-#[Description('Rebuild account balances (cargo/haber, rolled up to ancestors) from posted journal lines')]
+#[Description('Ask the accounting core to rebuild account balances from posted journal lines')]
 class RecalculateBalances extends Command
 {
-    public function handle(AccountBalances $balances): int
+    public function handle(Companies $companies): int
     {
-        $query = Empresa::query()->when($this->argument('empresa'), fn ($q, $id) => $q->whereKey($id));
+        $ids = $this->argument('empresa') !== null
+            ? [(int) $this->argument('empresa')]
+            : array_column($companies->options(), 'id');
 
-        $count = 0;
-        $query->lazyById()->each(function (Empresa $empresa) use ($balances, &$count) {
-            $balances->recalculate($empresa);
-            $this->line("Recalculated: {$empresa->nombre}");
-            $count++;
-        });
+        $failed = 0;
+        foreach ($ids as $id) {
+            try {
+                $companies->recalculateBalances($id);
+                $this->line("Recalculated company {$id}");
+            } catch (LedgerException $e) {
+                $failed++;
+                $this->error("Company {$id}: {$e->getMessage()}");
+            }
+        }
 
-        $this->info("{$count} company(ies) recalculated.");
+        $this->info((count($ids) - $failed).' of '.count($ids).' company(ies) recalculated.');
 
-        return self::SUCCESS;
+        return $failed === 0 ? self::SUCCESS : self::FAILURE;
     }
 }

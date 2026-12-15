@@ -16,7 +16,7 @@ services:
     environment: *mysql-env
   scheduler:
     environment: *mysql-env
-  reports:
+  ledger-core:
     environment: *mysql-env
 
   mysql:

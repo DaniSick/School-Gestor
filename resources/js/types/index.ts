@@ -1,4 +1,7 @@
-/** Domain models as serialized by the Laravel controllers. Money values arrive as decimal strings. */
+/**
+ * Accounting data as answered by the Java core (contracts/ledger-core.openapi.yaml).
+ * Money values arrive as decimal strings and dates as YYYY-MM-DD.
+ */
 
 export interface User {
     id: number;
@@ -13,13 +16,13 @@ export interface EmpresaRef {
 }
 
 export interface Empresa extends EmpresaRef {
-    razon_social: string;
+    razonSocial: string;
     rfc: string;
     direccion: string;
     telefono: string;
     email: string;
-    representante_legal: string;
-    fecha_creacion: string;
+    representanteLegal: string;
+    fechaCreacion: string;
     estatus: boolean;
 }
 
@@ -27,7 +30,7 @@ export type TipoCuenta = 'acumulativa' | 'detalle';
 
 export interface Cuenta {
     id: number;
-    parent_id: number | null;
+    parentId: number | null;
     numero: string;
     nombre: string;
     tipo: TipoCuenta;
@@ -49,33 +52,32 @@ export interface TipoPoliza {
 
 export interface LineaPoliza {
     id: number;
-    cuenta_id: number;
     descripcion: string | null;
     cargo: string;
     abono: string;
-    cuenta?: CuentaRef;
+    cuenta: CuentaRef;
 }
 
 export interface Poliza {
     id: number;
-    tipo_poliza_id: number;
     descripcion: string;
     fecha: string;
-    total_cargos: string;
-    total_abonos: string;
+    totalCargos: string;
+    totalAbonos: string;
     finalizado: boolean;
-    tipo_poliza?: TipoPoliza;
-    lineas_polizas?: LineaPoliza[];
+    tipo: TipoPoliza;
+}
+
+export interface PolizaDetalle extends Poliza {
+    lineas: LineaPoliza[];
 }
 
 export interface Paginated<T> {
     data: T[];
-    current_page: number;
-    last_page: number;
+    page: number;
+    size: number;
     total: number;
-    from: number | null;
-    to: number | null;
-    links: { url: string | null; label: string; active: boolean }[];
+    lastPage: number;
 }
 
 /** Props shared on every page by HandleInertiaRequests. */

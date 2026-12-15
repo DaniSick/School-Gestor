@@ -3,22 +3,20 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ReporteRequest;
-use App\Models\Empresa;
-use App\Services\Reports\ReportsClient;
-use App\Services\Reports\ReportsUnavailableException;
-use Illuminate\Http\RedirectResponse;
+use App\Ledger\Contracts\Companies;
+use App\Ledger\Contracts\Reports;
+use Illuminate\Http\Response as HttpResponse;
 use Inertia\Inertia;
 use Inertia\Response;
-use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 class ReporteController extends Controller
 {
-    public function __construct(private readonly ReportsClient $reports) {}
+    public function __construct(private readonly Reports $reports, private readonly Companies $companies) {}
 
-    public function index(Empresa $empresa): Response
+    public function index(int $empresa): Response
     {
         return Inertia::render('Reportes/Index', [
-            'empresa' => $empresa->only(['id', 'nombre']),
+            'empresa' => $this->companies->find($empresa),
             'defaults' => [
                 'desde' => now()->startOfMonth()->toDateString(),
                 'hasta' => now()->toDateString(),
@@ -26,56 +24,44 @@ class ReporteController extends Controller
         ]);
     }
 
-    public function balanza(ReporteRequest $request, Empresa $empresa): Response|RedirectResponse
+    public function balanza(ReporteRequest $request, int $empresa): Response
     {
-        return $this->render($empresa, 'Reportes/Balanza', fn () => $this->reports->balanza(
-            $empresa,
-            $request->validated('desde'),
-            $request->validated('hasta'),
-            $request->boolean('incluirSinMovimientos'),
+        return $this->page('Reportes/Balanza', $request, $this->reports->trialBalance(
+            $empresa, $request->desde(), $request->hasta(), $request->incluirSinMovimientos(),
         ));
     }
 
-    public function diario(ReporteRequest $request, Empresa $empresa): Response|RedirectResponse
+    public function diario(ReporteRequest $request, int $empresa): Response
     {
-        return $this->render($empresa, 'Reportes/Diario', fn () => $this->reports->diario(
-            $empresa,
-            $request->validated('desde'),
-            $request->validated('hasta'),
+        return $this->page('Reportes/Diario', $request, $this->reports->journal($empresa, $request->desde(), $request->hasta()));
+    }
+
+    public function balanzaPdf(ReporteRequest $request, int $empresa): HttpResponse
+    {
+        return $this->download('balanza', $request, $empresa, $this->reports->trialBalancePdf(
+            $empresa, $request->desde(), $request->hasta(), $request->incluirSinMovimientos(),
         ));
     }
 
-    public function pdf(ReporteRequest $request, Empresa $empresa, string $reporte): HttpResponse
+    public function diarioPdf(ReporteRequest $request, int $empresa): HttpResponse
     {
-        abort_unless(in_array($reporte, ['balanza', 'diario'], true), 404);
+        return $this->download('libro_diario', $request, $empresa, $this->reports->journalPdf($empresa, $request->desde(), $request->hasta()));
+    }
 
-        try {
-            $pdf = $this->reports->pdf($empresa, $reporte, $request->validated());
-        } catch (ReportsUnavailableException $e) {
-            return back()->with('error', $e->getMessage());
-        }
-
-        $name = $reporte === 'balanza' ? 'balanza' : 'libro_diario';
-        $filename = "{$name}_{$empresa->id}_{$request->validated('desde')}_{$request->validated('hasta')}.pdf";
-
-        return response($pdf, 200, [
-            'Content-Type' => 'application/pdf',
-            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+    private function page(string $component, ReporteRequest $request, array $report): Response
+    {
+        return Inertia::render($component, [
+            'empresa' => $report['empresa'],
+            'reporte' => $report,
+            'filtros' => $request->only(['desde', 'hasta', 'incluirSinMovimientos']),
         ]);
     }
 
-    private function render(Empresa $empresa, string $page, callable $fetch): Response|RedirectResponse
+    private function download(string $name, ReporteRequest $request, int $empresa, string $pdf): HttpResponse
     {
-        try {
-            $reporte = $fetch();
-        } catch (ReportsUnavailableException $e) {
-            return redirect()->route('empresas.reportes.index', $empresa)->with('error', $e->getMessage());
-        }
-
-        return Inertia::render($page, [
-            'empresa' => $empresa->only(['id', 'nombre']),
-            'reporte' => $reporte,
-            'filtros' => request()->only(['desde', 'hasta', 'incluirSinMovimientos']),
+        return response($pdf, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => "attachment; filename=\"{$name}_{$empresa}_{$request->desde()}_{$request->hasta()}.pdf\"",
         ]);
     }
 }

@@ -2,22 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\ContenedorPoliza;
-use App\Models\Cuenta;
-use App\Models\Empresa;
+use App\Ledger\Contracts\Companies;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class DashboardController extends Controller
 {
-    public function __invoke(): Response
+    public function __invoke(Companies $companies): Response
     {
-        return Inertia::render('Dashboard', [
-            'stats' => [
-                'empresas' => Empresa::count(),
-                'cuentas' => Cuenta::count(),
-                'polizas' => ContenedorPoliza::count(),
-            ],
-        ]);
+        return Inertia::render('Dashboard', ['stats' => $companies->stats()]);
     }
 }

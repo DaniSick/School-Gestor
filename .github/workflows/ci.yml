@@ -78,7 +78,10 @@ jobs:
       - run: pnpm install --frozen-lockfile && pnpm build
       - run: cp .env.example .env && php artisan key:generate
       - name: Migrate and seed
-        run: php artisan migrate:fresh --seed --force
+        # Only Laravel's own data: demo companies need the accounting core, which docker.yml runs.
+        run: |
+          php artisan migrate:fresh --force
+          for seeder in RoleSeeder UserSeeder MenuSeeder; do php artisan db:seed --class=$seeder --force; done
       - name: Tests (with coverage gate)
         if: matrix.db == 'pgsql'
         run: php artisan test --coverage --min=80
@@ -100,12 +103,12 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm build
 
-  reports:
-    name: Reports service (Java)
+  ledger-core:
+    name: Ledger core (Java)
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: services/reports
+        working-directory: services/ledger-core
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -113,7 +116,7 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: maven
-          cache-dependency-path: services/reports/pom.xml
+          cache-dependency-path: services/ledger-core/pom.xml
       - run: ./mvnw -B -ntp verify
 
   audit:

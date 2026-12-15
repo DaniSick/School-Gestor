@@ -29,8 +29,8 @@ erDiagram
 
 ## Balances
 
-`cuentas.cargo` / `cuentas.haber` are denormalized totals (own movements + all descendants) owned by
-`App\Services\AccountBalances`. They can always be rebuilt from the journal:
+`cuentas.cargo` / `cuentas.haber` are denormalized totals (own movements + all descendants) owned by the
+`balance` feature of the Java core. They can always be rebuilt from the journal:
 
 ```bash
 php artisan ledger:recalculate-balances          # all companies
@@ -39,7 +39,7 @@ php artisan ledger:recalculate-balances 3        # one company
 
 Run it once after upgrading from the Livewire version, whose entry editing did not reverse balances.
 
-## Business rules (enforced server-side)
+## Business rules (enforced by the Java core)
 
 1. **Company isolation** — every nested URL (`/empresas/{empresa}/…`) only resolves records of that
    company; accounts, journal types and entries of another company return 404.

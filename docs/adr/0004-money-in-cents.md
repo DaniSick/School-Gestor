@@ -8,7 +8,7 @@ balances. The BCMath extension is not guaranteed in every environment.
 
 ## Decision
 The database stores `decimal(15,2)`. Application code converts to integer cents
-(`App\Support\Money`, `toCents`/`fromCents` in TypeScript) for arithmetic and comparisons.
+(`Money` in the Java core, `toCents`/`fromCents` in TypeScript) for arithmetic and comparisons.
 
 ## Consequences
 Exact comparisons up to ~90 trillion, no extension dependency, same rule on client and server.

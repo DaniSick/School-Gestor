@@ -12,11 +12,11 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
+            // First and repeatable: it needs the accounting core, so if that is not ready nothing else was inserted.
+            EmpresaSeeder::class,
             RoleSeeder::class,
             UserSeeder::class,
             MenuSeeder::class,  // Asegurarse de que se incluya MenuSeeder
-            EmpresaSeeder::class,
-            TipoPolizaSeeder::class,
         ]);
     }
 }

@@ -4,52 +4,54 @@
 
 ```mermaid
 flowchart LR
-    U[Browser<br/>React + Inertia] -- HTML/JSON over HTTP --> L[Laravel 13<br/>web app]
-    L -- SQL --> DB[(PostgreSQL / MySQL)]
-    L -- HTTP + X-Service-Token --> R[Spring Boot<br/>reports service]
-    R -- read-only SQL --> DB
+    U[Browser<br/>React + TypeScript] -- Inertia --> L[Laravel<br/>web layer]
+    L -- "REST + service token" --> J[ledger-core<br/>Spring Boot]
+    L -- users, sessions --> DB[(PostgreSQL / MySQL)]
+    J -- accounting --> DB
 ```
 
-* **Laravel** owns authentication, sessions, validation and every write to the database.
-* **React (via Inertia)** renders the UI. There is no separate REST API for the UI: controllers return
-  Inertia responses (`Inertia::render('Page', props)`) and the client swaps pages without full reloads.
-* **Spring Boot reports service** computes reports and renders PDFs. It only *reads* the database and is
-  reachable only from inside the Docker network, authenticated with a shared service token.
+| Part | Language | Responsible for |
+|---|---|---|
+| UI (`resources/js`) | TypeScript | Screens, built with atomic design |
+| Web layer (`app`) | PHP | Sign-in, users, sessions, choosing the page and its data |
+| Accounting core (`services/ledger-core`) | Java | Every accounting rule, its tables, balances and reports |
+
+There is no public API: the browser talks only to Laravel, and the Java service is reachable only inside
+the Docker network.
 
 ## Request flow (example: posting a journal entry)
 
 ```mermaid
 sequenceDiagram
-    participant B as Browser (Polizas/Form)
-    participant R as PolizaRequest
-    participant C as PolizaController
-    participant S as PolizaService
+    participant B as Browser
+    participant L as Laravel (PolizaController)
+    participant P as JournalEntries port → HttpJournalEntries
+    participant J as ledger-core (PolizaService)
     participant D as Database
-    B->>C: POST /empresas/{empresa}/polizas
-    Note over C: scopeBindings() resolves {empresa}
-    C->>R: validate (company-scoped rules, double-entry checks)
-    R-->>B: 302 back with errors (if invalid)
-    C->>S: create(empresa, data)
-    S->>D: BEGIN; insert entry + lines; update balances (+ ancestors); COMMIT
-    C-->>B: 302 to index with flash message
+    B->>L: POST /empresas/1/polizas
+    L->>P: create(1, form)
+    P->>J: POST /api/v1/empresas/1/polizas
+    alt invalid
+        J-->>L: 400 with errors per field
+        L-->>B: back to the form with those errors
+    else valid
+        J->>D: entry + lines + balances in one transaction
+        J-->>L: 201
+        L-->>B: redirect with a success message
+    end
 ```
 
-## Backend layering
+## Ports and adapters on both sides
 
-| Layer | Responsibility | Location |
-|---|---|---|
-| Routes | URL → controller, company scoping | `routes/web.php` |
-| Form requests | Input validation and authorization-adjacent checks | `app/Http/Requests` |
-| Controllers | Thin: load props, call services, redirect | `app/Http/Controllers` |
-| Services | Business transactions and integrations | `app/Services` |
-| Models | Persistence and relationships | `app/Models` |
-| Support | Pure helpers (e.g. `Money`) | `app/Support` |
+* **PHP:** controllers depend on interfaces in `App\Ledger\Contracts`. `App\Ledger\Http` implements them
+  and is the only code that knows there is an HTTP service behind. Failures become four exceptions, translated
+  once in `bootstrap/app.php`.
+* **Java:** hexagonal per feature, enforced with ArchUnit. See [Ledger core](Ledger-Core.md).
+* **Contract:** `contracts/ledger-core.openapi.yaml` is tested from both sides.
 
 ## Key decisions
 
-See the [decision records](adr/README.md). In short:
-
-1. **Inertia + React** instead of a separate SPA: one deploy, session auth, no CORS ([ADR-0001](adr/0001-inertia-react.md)).
-2. **Reports in a Spring Boot service**: report logic has one owner and scales independently ([ADR-0002](adr/0002-spring-boot-reports.md)).
-3. **Database-agnostic schema**: PostgreSQL by default, MySQL supported, both tested in CI ([ADR-0003](adr/0003-database-agnostic.md)).
-4. **Money as integer cents** in application code ([ADR-0004](adr/0004-money-in-cents.md)).
+1. Inertia + React instead of a separate SPA ([ADR-0001](adr/0001-inertia-react.md)).
+2. Java owns the accounting domain ([ADR-0005](adr/0005-java-accounting-core.md)).
+3. PostgreSQL by default, MySQL supported, both tested ([ADR-0003](adr/0003-database-agnostic.md)).
+4. Money as integer cents ([ADR-0004](adr/0004-money-in-cents.md)).

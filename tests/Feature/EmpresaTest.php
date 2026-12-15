@@ -2,64 +2,114 @@
 
 namespace Tests\Feature;
 
-use App\Models\Empresa;
+use Database\Seeders\EmpresaSeeder;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class EmpresaTest extends TestCase
 {
-    private array $payload = [
-        'nombre' => 'Acme', 'razon_social' => 'Acme S.A. de C.V.', 'rfc' => 'acm010101ab1',
-        'direccion' => 'Calle 1', 'telefono' => '5550000000', 'email' => 'acme@example.com',
-        'representante_legal' => 'Juan', 'fecha_creacion' => '2020-01-01', 'estatus' => true,
+    private array $form = [
+        'nombre' => 'Acme', 'razon_social' => 'Acme S.A. de C.V.', 'rfc' => 'ACM010101AB1', 'direccion' => 'Calle 1', 'telefono' => '5550000000',
+        'email' => 'acme@example.com', 'representante_legal' => 'Juan', 'fecha_creacion' => '2020-01-01', 'estatus' => true,
     ];
 
-    public function test_index_lists_companies(): void
+    public function test_index_shows_a_page_of_companies_next_to_the_switcher_list(): void
     {
         $this->signIn();
-        Empresa::factory()->count(2)->create();
+        $this->ledger('GET', '/empresas', ['data' => [$this->company], 'page' => 2, 'size' => 20, 'total' => 21, 'lastPage' => 2]);
 
-        $this->get(route('empresas.index'))->assertInertia(fn (Assert $page) => $page
+        $this->get(route('empresas.index', ['page' => 2]))->assertInertia(fn (Assert $page) => $page
             ->component('Empresas/Index')
-            ->has('empresas.data', 2)
+            ->where('empresas.page', 2)
+            ->where('empresas.data.0.razonSocial', 'Acme S.A. de C.V.')
             // Regression: the switcher list must survive next to the paginated page prop.
-            ->has('empresasDisponibles', 2)
-            ->has('empresasDisponibles.0', fn (Assert $empresa) => $empresa->hasAll(['id', 'nombre'])));
+            ->where('empresasDisponibles', [['id' => 1, 'nombre' => 'Acme']]));
     }
 
-    public function test_creating_a_company_seeds_chart_of_accounts_and_journal_types(): void
+    public function test_store_forwards_only_known_fields(): void
     {
         $this->signIn();
+        $this->ledger('POST', '/empresas', $this->company, 201);
 
-        $this->post(route('empresas.store'), $this->payload)->assertRedirect(route('empresas.index'));
+        $this->post(route('empresas.store'), $this->form + ['id' => 99, 'admin' => true])
+            ->assertRedirect(route('empresas.index'))->assertSessionHas('success');
 
-        $empresa = Empresa::firstWhere('nombre', 'Acme');
-        $this->assertSame('ACM010101AB1', $empresa->rfc, 'RFC is normalized to upper case');
-        $this->assertSame(9, $empresa->cuentas()->count());
-        $this->assertEqualsCanonicalizing(['Eg', 'Ig', 'Dr'], $empresa->tipoPolizas()->pluck('tipo')->all());
+        $this->assertLedgerReceived('POST', '/empresas', $this->form);
     }
 
-    public function test_rfc_must_be_valid_and_unique(): void
+    public function test_validation_errors_of_the_core_reach_the_form_fields(): void
     {
         $this->signIn();
-        Empresa::factory()->create(['rfc' => 'ACM010101AB1']);
+        $this->ledgerError('POST', '/empresas', 400, 'validation_failed', 'Los datos no son válidos.', ['rfc' => ['El RFC ya está registrado.']]);
 
-        $this->post(route('empresas.store'), $this->payload)->assertSessionHasErrors('rfc');
-        $this->post(route('empresas.store'), ['rfc' => 'bad'] + $this->payload)->assertSessionHasErrors('rfc');
-
-        app()->setLocale('es');
-        $this->post(route('empresas.store'), ['rfc' => 'bad'] + $this->payload)
-            ->assertSessionHasErrors(['rfc' => 'El formato del campo RFC no es válido.']);
+        $this->from(route('empresas.create'))->post(route('empresas.store'), $this->form)
+            ->assertRedirect(route('empresas.create'))
+            ->assertSessionHasErrors(['rfc' => 'El RFC ya está registrado.']);
     }
 
-    public function test_company_can_be_updated_keeping_its_own_unique_values(): void
+    public function test_edit_update_and_delete(): void
     {
         $this->signIn();
-        $empresa = Empresa::factory()->create(['nombre' => 'Acme', 'rfc' => 'ACM010101AB1']);
+        $this->ledger('PUT', '/empresas/1', $this->company);
+        $this->ledger('DELETE', '/empresas/1', null, 204);
 
-        $this->put(route('empresas.update', $empresa), ['telefono' => '5551111111'] + $this->payload)
-            ->assertSessionHasNoErrors();
+        $this->get(route('empresas.edit', 1))->assertInertia(fn (Assert $page) => $page->where('empresa.rfc', 'ACM010101AB1'));
+        $this->put(route('empresas.update', 1), $this->form)->assertRedirect(route('empresas.index'));
+        $this->delete(route('empresas.destroy', 1))->assertRedirect(route('empresas.index'));
 
-        $this->assertSame('5551111111', $empresa->fresh()->telefono);
+        $this->assertLedgerReceived('DELETE', '/empresas/1');
+    }
+
+    public function test_unknown_or_malformed_ids_are_not_found(): void
+    {
+        $this->signIn();
+        $this->ledgerError('GET', '/empresas/7', 404, 'not_found', 'Empresa no encontrada.');
+
+        $this->get(route('empresas.edit', 7))->assertNotFound();
+        $this->get('/empresas/abc/edit')->assertNotFound();
+        $this->get('/empresas/99999999999999999999/edit')->assertNotFound();
+    }
+
+    public function test_guests_never_reach_the_core(): void
+    {
+        $this->get(route('empresas.index'))->assertRedirect(route('login'));
+        $this->delete(route('empresas.destroy', 1))->assertRedirect(route('login'));
+
+        $this->assertSame(0, $this->ledgerCalls('DELETE', '/empresas/1'));
+    }
+
+    public function test_recalculate_command_covers_one_or_every_company(): void
+    {
+        $this->ledger('POST', '/empresas/1/balances/recalculate', null, 204);
+        $this->ledger('POST', '/empresas/2/balances/recalculate', null, 204);
+        $this->ledger('GET', '/empresas/options', [['id' => 1, 'nombre' => 'Acme'], ['id' => 2, 'nombre' => 'Beta']]);
+
+        $this->artisan('ledger:recalculate-balances')->assertSuccessful();
+        $this->artisan('ledger:recalculate-balances', ['empresa' => 2])->assertSuccessful();
+
+        $this->assertSame(1, $this->ledgerCalls('POST', '/empresas/1/balances/recalculate'));
+        $this->assertSame(2, $this->ledgerCalls('POST', '/empresas/2/balances/recalculate'));
+    }
+
+    public function test_recalculate_command_continues_after_a_failure_and_reports_it(): void
+    {
+        $this->ledger('GET', '/empresas/options', [['id' => 9, 'nombre' => 'Gone'], ['id' => 1, 'nombre' => 'Acme']]);
+        $this->ledgerError('POST', '/empresas/9/balances/recalculate', 404, 'not_found', 'Empresa no encontrada.');
+        $this->ledger('POST', '/empresas/1/balances/recalculate', null, 204);
+
+        $this->artisan('ledger:recalculate-balances')
+            ->expectsOutputToContain('Company 9: Empresa no encontrada.')
+            ->expectsOutputToContain('1 of 2 company(ies) recalculated.')
+            ->assertFailed();
+    }
+
+    public function test_demo_companies_are_seeded_once_through_the_core(): void
+    {
+        $this->ledger('GET', '/empresas/options', [['id' => 1, 'nombre' => 'Empresa Ejemplo S.A. de C.V.']]);
+        $this->ledger('POST', '/empresas', $this->company, 201);
+
+        $this->seed(EmpresaSeeder::class);
+
+        $this->assertSame(1, $this->ledgerCalls('POST', '/empresas'));
     }
 }

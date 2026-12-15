@@ -5,7 +5,7 @@ LedgerFlow ships as two images built from this repository:
 | Image | Source | Runs |
 |---|---|---|
 | `ghcr.io/danisick/ledgerflow-app` | `docker/app/Dockerfile` | FrankenPHP (Caddy + PHP 8.4) web server, queue worker, scheduler |
-| `ghcr.io/danisick/ledgerflow-reports` | `services/reports/Dockerfile` | Spring Boot reports service |
+| `ghcr.io/danisick/ledgerflow-ledger-core` | `services/ledger-core/Dockerfile` | Java accounting core |
 
 The app image is a multi-stage build: Composer dependencies → pnpm/Vite assets → slim runtime that runs
 as `www-data`, with OPcache and production caches. The same image is reused for `queue` and
@@ -23,20 +23,20 @@ flowchart LR
       app --- pgsql[(pgsql)]
       queue --- redis
       scheduler --- redis
-      app -- token --> reports[reports :8080]
-      reports --- pgsql
+      app -- token --> core[ledger-core :8080]
+      core --- pgsql
     end
 ```
 
-Only `app` publishes a port (8080). Both images run as non-root users (`www-data`, uid 10001). `reports`, the database and Redis are reachable only on the internal
+Only `app` publishes a port (8080). Both images run as non-root users (`www-data`, uid 10001). `ledger-core`, the database and Redis are reachable only on the internal
 `backend` network.
 
 ## Docker Compose (single host)
 
 ```bash
 cp .env.example .env
-# Set at least: APP_KEY (php artisan key:generate --show), DB_PASSWORD, REPORTS_SERVICE_TOKEN
-docker compose up -d --build
+# Set at least: APP_KEY (php artisan key:generate --show), DB_PASSWORD, LEDGER_CORE_TOKEN
+docker compose up -d --build --wait
 docker compose exec app php artisan db:seed     # optional demo data
 ```
 
@@ -60,7 +60,7 @@ does not build, so publish images first (CI does it on every push to `main`/`dem
 docker swarm init                                   # once
 printf '%s' "base64:..."  | docker secret create app_key -
 printf '%s' "db-password" | docker secret create db_password -
-printf '%s' "long-token"  | docker secret create reports_token -
+printf '%s' "long-token"  | docker secret create ledger_core_token -
 
 export TAG=main DB_PASSWORD=unused   # real value comes from the db_password secret
 docker stack deploy -c compose.yaml -c compose.secrets.yaml ledgerflow
@@ -82,19 +82,33 @@ automatic rollback on failure.
 | `DB_HOST` / `DB_PORT` | `pgsql` / `5432` | |
 | `DB_DATABASE` / `DB_USERNAME` | `ledgerflow` | |
 | `DB_PASSWORD` / `DB_PASSWORD_FILE` | — | Required |
-| `REPORTS_SERVICE_TOKEN` / `_FILE` | — | Required; shared by app and reports |
-| `REPORTS_DB_USERNAME` / `REPORTS_DB_PASSWORD` | DB user | Use a read-only user in production |
+| `LEDGER_CORE_TOKEN` / `_FILE` | — | Required; shared by app and ledger-core |
 | `RUN_MIGRATIONS` | `true` (app) | |
-| `APP_REPLICAS`, `REPORTS_REPLICAS` | `1` | Swarm scaling |
+| `APP_REPLICAS`, `LEDGER_CORE_REPLICAS` | `1` | Swarm scaling |
 | `REGISTRY`, `TAG` | `ghcr.io/danisick`, `latest` | Image coordinates |
+
+## Upgrading from a version with the `reports` service
+
+1. **Back up the database.**
+2. In `.env`, rename `REPORTS_SERVICE_TOKEN` to `LEDGER_CORE_TOKEN`. If it is missing, `ledger-core` refuses to start and
+   restarts in a loop (`docker compose logs ledger-core` says why). In Swarm, create the `ledger_core_token` secret.
+   Outside the packaged stack (Sail, custom setups) also set `LEDGER_CORE_URL=http://ledger-core:8080`.
+3. Remove `REPORTS_DB_USERNAME`, `REPORTS_DB_PASSWORD` and `REPORTS_REPLICAS`: they are ignored. The Java service now
+   uses `DB_USERNAME`, which needs write and DDL permissions because the service owns the accounting tables.
+   For replicas use `LEDGER_CORE_REPLICAS`.
+4. Start the new version and drop the old container: `docker compose up -d --remove-orphans`, or
+   `docker stack deploy --prune …` in Swarm. `ledger-core` adopts the existing tables without changing data.
+
+Going back to the previous version works for databases it created. One first created by this version cannot be used by
+the old one, whose migrations would try to create the accounting tables again.
 
 ## Verified
 
 | Scenario | Result |
 |---|---|
-| `docker compose up -d --build` (PostgreSQL) | migrations on boot, login, post entry, balanza JSON + diario PDF through Laravel → reports |
+| `docker compose up -d --build` (PostgreSQL) | migrations on boot, login, post entry, balanza JSON + diario PDF through Laravel → ledger-core |
 | `-f compose.yaml -f compose.mysql.yaml` | same flow on MySQL 8.4 |
 | `docker stack config` with each overlay | valid Swarm stack |
-| CI (`docker.yml`) | builds both images, Trivy scan (fixable HIGH/CRITICAL fail the build), Compose smoke test on PostgreSQL and MySQL, pushes to GHCR on `demo`/`main` |
+| CI (`docker.yml`) | builds both images, Trivy scan (fixable HIGH/CRITICAL fail the build), Compose smoke and browser tests on PostgreSQL and MySQL, pushes to GHCR on `demo`/`main` |
 
 Image tags published by CI: `demo`, `main`, `latest` (main), `sha-<commit>`.

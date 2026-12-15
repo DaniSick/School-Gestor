@@ -10,9 +10,9 @@ comprobación*) and a general journal (*libro diario*) as screens or PDFs.
 |---|---|
 | [Architecture](Architecture.md) | Components, request flow, layering, key decisions |
 | [Domain model](Domain-Model.md) | Accounting concepts, entities, business rules |
-| [Backend](Backend.md) | Laravel structure, routing, validation, services |
+| [Ledger core](Ledger-Core.md) | Java accounting core: hexagonal design, guarantees, tests |
+| [Web layer](Backend.md) | Laravel: ports and adapters, failures, tests |
 | [Frontend](Frontend.md) | React + Inertia, atomic design, conventions |
-| [Reports service](Reports-Service.md) | Spring Boot microservice: design, API, tests |
 | [Development](Development.md) | Local setup, commands, tests |
 | [Deployment](Deployment.md) | Docker images, Compose and Swarm |
 | [CI/CD and Git workflow](CI-CD.md) | Pipelines, branch rules, release flow |
@@ -23,9 +23,9 @@ comprobación*) and a general journal (*libro diario*) as screens or PDFs.
 
 | Layer | Technology |
 |---|---|
-| Web app | Laravel 13 · PHP 8.4 |
+| Web layer | Laravel 13 · PHP 8.4 |
 | UI | React 19 · TypeScript · Inertia.js 3 · Tailwind CSS 4 · Vite 8 |
-| Reports | Spring Boot 4.2 · Java 25 · JDBC · OpenPDF |
+| Accounting core | Java 25 · Spring Boot 4.2 · Flyway · JDBC · OpenPDF |
 | Database | PostgreSQL 18 (default) or MySQL 8 |
 | Runtime | Docker · FrankenPHP · Compose / Swarm · GHCR |
-| Tooling | pnpm · Pint · Rector · PHPUnit · GitHub Actions · CodeQL · Dependabot |
+| Tooling | pnpm · Pint · Rector · PHPUnit · JUnit · Testcontainers · ArchUnit · Playwright · GitHub Actions · CodeQL · Dependabot |
