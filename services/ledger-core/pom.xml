@@ -21,6 +21,7 @@
         <java.version>25</java.version>
         <openpdf.version>4.0.1</openpdf.version>
         <springdoc.version>3.3.0</springdoc.version>
+        <archunit.version>1.5.1</archunit.version>
         <jacoco.version>0.8.16</jacoco.version>
         <!-- Heap of each forked test JVM; only one runs at a time. -->
         <test.jvm.heap>-Xmx512m</test.jvm.heap>
@@ -88,6 +89,12 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.tngtech.archunit</groupId>
+            <artifactId>archunit</artifactId>
+            <version>${archunit.version}</version>
             <scope>test</scope>
         </dependency>
         <dependency>

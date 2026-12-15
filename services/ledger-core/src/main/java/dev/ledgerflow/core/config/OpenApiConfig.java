@@ -1,8 +1,8 @@
 package dev.ledgerflow.core.config;
 
-import dev.ledgerflow.core.security.ActingUserFilter;
-import dev.ledgerflow.core.security.ServiceTokenFilter;
-import dev.ledgerflow.core.web.ErrorResponse;
+import dev.ledgerflow.core.shared.adapter.in.web.ActingUserFilter;
+import dev.ledgerflow.core.shared.adapter.in.web.ErrorResponse;
+import dev.ledgerflow.core.shared.adapter.in.web.ServiceTokenFilter;
 import io.swagger.v3.core.converter.ModelConverters;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;

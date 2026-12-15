@@ -2,15 +2,19 @@ package dev.ledgerflow.core;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.ledgerflow.core.empresa.EmpresaService;
-import dev.ledgerflow.core.poliza.PolizaService;
+import dev.ledgerflow.core.empresa.application.port.in.ManageEmpresas;
+import dev.ledgerflow.core.empresa.domain.EmpresaData;
+import dev.ledgerflow.core.empresa.domain.Rfc;
+import dev.ledgerflow.core.poliza.application.port.in.ManagePolizas;
+import dev.ledgerflow.core.poliza.domain.PolizaData;
+import dev.ledgerflow.core.shared.domain.Submission;
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.TreeSet;
 import java.util.function.Consumer;
 import org.junit.jupiter.api.Test;
@@ -132,15 +136,17 @@ class SchemaMigrationIT {
     }
 
     private static void postAnEntry(ConfigurableApplicationContext context) {
-        long empresa = context.getBean(EmpresaService.class).create(ApiTest.empresaPayload()).id();
+        long empresa = context.getBean(ManageEmpresas.class).create(Submission.of(new EmpresaData("Nueva", "Nueva SA",
+                new Rfc("NUE010101AB1"), "C 1", "555", "n@example.com", "Juan", LocalDate.of(2020, 1, 1), null))).id();
         JdbcClient jdbc = context.getBean(JdbcClient.class);
         List<Long> cuentas = jdbc.sql("SELECT id FROM cuentas WHERE empresa_id = ? AND tipo = 'detalle' ORDER BY numero")
                 .params(empresa).query(Long.class).list();
         Long tipo = jdbc.sql("SELECT MIN(id) FROM tipos_polizas WHERE empresa_id = ?").params(empresa).query(Long.class).single();
-        assertThat(context.getBean(PolizaService.class).create(empresa, Map.of(
-                "tipo_poliza_id", tipo, "descripcion", "x", "fecha", "2026-01-01", "lineas", List.of(
-                        Map.of("cuenta_id", cuentas.get(0), "cargo", "1", "abono", "0"),
-                        Map.of("cuenta_id", cuentas.get(1), "cargo", "0", "abono", "1")))).totalCargos()).isEqualTo("1.00");
+        PolizaData data = new PolizaData(tipo, "x", LocalDate.of(2026, 1, 1), List.of(
+                new PolizaData.Linea(cuentas.get(0), null, 100L, 0L),
+                new PolizaData.Linea(cuentas.get(1), null, 0L, 100L)));
+        assertThat(context.getBean(ManagePolizas.class).create(empresa, Submission.of(data)).header().totalCargos())
+                .isEqualTo(100);
     }
 
     private static void runScript(String database) throws SQLException {
