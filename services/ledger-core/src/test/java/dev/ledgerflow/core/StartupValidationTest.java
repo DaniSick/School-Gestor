@@ -13,9 +13,11 @@ class StartupValidationTest {
         assertThatThrownBy(() -> new SpringApplicationBuilder(LedgerCoreApplication.class)
                 .web(WebApplicationType.NONE)
                 .properties(
-                        "ledger-core.service-token=",
-                        "spring.datasource.url=jdbc:h2:mem:startup;MODE=PostgreSQL",
-                        "spring.sql.init.mode=never")
+                        "LEDGER_CORE_TOKEN=",
+                        "DB_CONNECTION=pgsql",
+                        "DB_HOST=localhost",
+                        "DB_DATABASE=unused",
+                        "spring.flyway.enabled=false")
                 .run()
                 .close())
                 .hasStackTraceContaining("serviceToken");

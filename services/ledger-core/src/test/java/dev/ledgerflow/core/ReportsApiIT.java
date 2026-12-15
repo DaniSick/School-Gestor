@@ -5,37 +5,38 @@ import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.nullValue;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.nio.charset.StandardCharsets;
+import javax.sql.DataSource;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
-/** End-to-end tests over the real SQL against an H2 (PostgreSQL mode) copy of Laravel's schema (see data.sql). */
-@SpringBootTest
-@AutoConfigureMockMvc
-@ActiveProfiles("test")
-class ReportsApiIntegrationTest {
+/** Reports over the rows of report-fixture.sql. */
+class ReportsApiIT extends ApiTest {
 
-    private static final String TOKEN = "test-token-123";
     private static final String PERIOD = "desde=2026-01-01&hasta=2026-01-31";
 
     @Autowired
-    MockMvc mvc;
+    DataSource dataSource;
+
+    @BeforeEach
+    void loadFixture() {
+        new ResourceDatabasePopulator(new ClassPathResource("report-fixture.sql")).execute(dataSource);
+    }
 
     private static MockHttpServletRequestBuilder authed(String url) {
-        return get(url).header("X-Service-Token", TOKEN);
+        return MockMvcRequestBuilders.get(url).header("X-Service-Token", TOKEN);
     }
 
     @Nested
@@ -189,7 +190,7 @@ class ReportsApiIntegrationTest {
 
         @Test
         void missingTokenIs401() throws Exception {
-            mvc.perform(get("/api/v1/empresas/1/balanza?" + PERIOD))
+            mvc.perform(MockMvcRequestBuilders.get("/api/v1/empresas/1/balanza?" + PERIOD))
                     .andExpect(status().isUnauthorized())
                     .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                     .andExpect(jsonPath("$.error").value("unauthorized"))
@@ -198,9 +199,9 @@ class ReportsApiIntegrationTest {
 
         @Test
         void wrongTokenIs401EvenForPdfAndUnknownPaths() throws Exception {
-            mvc.perform(get("/api/v1/empresas/1/balanza.pdf?" + PERIOD).header("X-Service-Token", "test-token-12"))
+            mvc.perform(MockMvcRequestBuilders.get("/api/v1/empresas/1/balanza.pdf?" + PERIOD).header("X-Service-Token", "test-token-12"))
                     .andExpect(status().isUnauthorized());
-            mvc.perform(get("/api/v1/whatever").header("X-Service-Token", TOKEN + "x"))
+            mvc.perform(MockMvcRequestBuilders.get("/api/v1/whatever").header("X-Service-Token", TOKEN + "x"))
                     .andExpect(status().isUnauthorized());
         }
 
@@ -256,15 +257,15 @@ class ReportsApiIntegrationTest {
 
         @Test
         void healthIsPublic() throws Exception {
-            mvc.perform(get("/actuator/health"))
+            mvc.perform(MockMvcRequestBuilders.get("/actuator/health"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.status").value("UP"));
         }
 
         @Test
         void otherActuatorEndpointsAreNotExposed() throws Exception {
-            mvc.perform(get("/actuator/env")).andExpect(status().isNotFound());
-            mvc.perform(get("/actuator/beans")).andExpect(status().isNotFound());
+            mvc.perform(MockMvcRequestBuilders.get("/actuator/env")).andExpect(status().isNotFound());
+            mvc.perform(MockMvcRequestBuilders.get("/actuator/beans")).andExpect(status().isNotFound());
         }
     }
 }

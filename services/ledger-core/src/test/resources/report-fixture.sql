@@ -1,7 +1,7 @@
 -- Fixture used by the integration tests. Reporting period under test: 2026-01-01 .. 2026-01-31.
-INSERT INTO empresas (id, nombre, razon_social, rfc) VALUES
-    (1, 'Acme', 'Acme SA de CV', 'ACM010101AAA'),
-    (2, 'Otra', 'Otra SA de CV', 'OTR010101BBB');
+INSERT INTO empresas (id, nombre, razon_social, rfc, direccion, telefono, email, representante_legal, fecha_creacion) VALUES
+    (1, 'Acme', 'Acme SA de CV', 'ACM010101AAA', '', '', '', '', DATE '2020-01-01'),
+    (2, 'Otra', 'Otra SA de CV', 'OTR010101BBB', '', '', '', '', DATE '2020-01-01');
 
 INSERT INTO cuentas (id, empresa_id, parent_id, numero, nombre, tipo) VALUES
     (10, 1, NULL, '1000', 'Activo', 'acumulativa'),
