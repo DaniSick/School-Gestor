@@ -16,8 +16,8 @@ async function createEmpresa(page: Page): Promise<{ id: string; nombre: string }
     await page.getByRole('button', { name: 'Guardar' }).click();
 
     await expect(page.getByText('Empresa registrada con éxito.')).toBeVisible();
-    const row = page.getByRole('row', { name: new RegExp(nombre) });
-    await row.getByRole('link', { name: 'Cuentas' }).click();
+    // Through the switcher: the list is paginated, so the new company may not be on its first page.
+    await page.getByLabel('Empresa activa').selectOption({ label: nombre });
     await page.waitForURL(/\/empresas\/\d+\/cuentas$/);
     const id = page.url().match(/\/empresas\/(\d+)\/cuentas/)![1];
     return { id, nombre };

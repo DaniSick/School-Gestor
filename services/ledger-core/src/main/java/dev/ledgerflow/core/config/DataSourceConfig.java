@@ -6,6 +6,9 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
+import org.springframework.dao.CannotAcquireLockException;
+import org.springframework.jdbc.support.SQLExceptionSubclassTranslator;
+import org.springframework.jdbc.support.SQLExceptionTranslator;
 
 /**
  * Builds the connection pool from Laravel's DB_* variables. Active whenever DB_CONNECTION is set;
@@ -35,5 +38,14 @@ public class DataSourceConfig {
         // Send JDBC batches (journal lines, balances) in few round trips.
         ds.addDataSourceProperty(settings.connection().equals("pgsql") ? "reWriteBatchedInserts" : "rewriteBatchedStatements", "true");
         return ds;
+    }
+
+    /** Spring does not recognise PostgreSQL's lock_not_available (55P03) as it does MySQL's equivalent. */
+    @Bean
+    public SQLExceptionTranslator sqlExceptionTranslator() {
+        SQLExceptionSubclassTranslator translator = new SQLExceptionSubclassTranslator();
+        translator.setCustomTranslator((task, sql, e) -> "55P03".equals(e.getSQLState())
+                ? new CannotAcquireLockException(task + "; lock timeout", e) : null);
+        return translator;
     }
 }
