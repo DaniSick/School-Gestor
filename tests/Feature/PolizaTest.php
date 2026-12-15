@@ -2,153 +2,100 @@
 
 namespace Tests\Feature;
 
-use App\Models\ContenedorPoliza;
-use App\Models\Cuenta;
-use App\Models\Empresa;
+use Illuminate\Support\Facades\Http;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class PolizaTest extends TestCase
 {
-    private Empresa $empresa;
+    private array $tipo = ['id' => 3, 'tipo' => 'Dr', 'descripcion' => 'Diario'];
+
+    private array $form = [
+        'tipo_poliza_id' => 3, 'descripcion' => 'Depósito', 'fecha' => '2026-03-15',
+        'lineas' => [
+            ['cuenta_id' => 2, 'descripcion' => null, 'cargo' => '10.50', 'abono' => '0'],
+            ['cuenta_id' => 4, 'descripcion' => 'Retiro', 'cargo' => '0', 'abono' => '10.50'],
+        ],
+    ];
+
+    private function summary(): array
+    {
+        return ['id' => 8, 'fecha' => '2026-03-15', 'descripcion' => 'Depósito', 'totalCargos' => '10.50', 'totalAbonos' => '10.50', 'finalizado' => true, 'tipo' => $this->tipo];
+    }
+
+    private function detail(): array
+    {
+        return $this->summary() + ['lineas' => [
+            ['id' => 1, 'descripcion' => null, 'cargo' => '10.50', 'abono' => '0.00', 'cuenta' => ['id' => 2, 'numero' => '1102', 'nombre' => 'Bancos']],
+            ['id' => 2, 'descripcion' => 'Retiro', 'cargo' => '0.00', 'abono' => '10.50', 'cuenta' => ['id' => 4, 'numero' => '1101', 'nombre' => 'Caja']],
+        ]];
+    }
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->signIn();
-        $this->empresa = $this->empresaConCatalogo();
+        $this->ledger('GET', '/empresas/1/tipos-polizas', [$this->tipo]);
+        $this->ledger('GET', '/empresas/1/cuentas/options', [['id' => 2, 'numero' => '1102', 'nombre' => 'Bancos']]);
+        $this->ledger('GET', '/empresas/1/polizas/8', $this->detail());
     }
 
-    private function cuenta(string $numero): Cuenta
+    public function test_pages_receive_their_data(): void
     {
-        return $this->empresa->cuentas()->where('numero', $numero)->firstOrFail();
+        $this->travelTo('2026-03-20 12:00:00');
+        $this->ledger('GET', '/empresas/1/polizas', ['data' => [$this->summary()], 'page' => 1, 'size' => 25, 'total' => 1, 'lastPage' => 1]);
+
+        $this->get(route('empresas.polizas.index', 1))->assertInertia(fn (Assert $page) => $page
+            ->component('Polizas/Index')->where('polizas.data.0.tipo.tipo', 'Dr'));
+        $this->get(route('empresas.polizas.create', 1))->assertInertia(fn (Assert $page) => $page
+            ->component('Polizas/Form')->where('hoy', '2026-03-20')->has('tipos', 1)->has('cuentas', 1)->missing('poliza'));
+        $this->get(route('empresas.polizas.show', [1, 8]))->assertInertia(fn (Assert $page) => $page
+            ->component('Polizas/Show')->has('poliza.lineas', 2));
+        $this->get(route('empresas.polizas.edit', [1, 8]))->assertInertia(fn (Assert $page) => $page
+            ->component('Polizas/Form')->where('poliza.lineas.0.cuenta.numero', '1102'));
     }
 
-    private function payload(array $lineas, array $overrides = []): array
+    public function test_posting_and_editing_forward_header_and_lines_without_extra_fields(): void
     {
-        return $overrides + [
-            'tipo_poliza_id' => $this->empresa->tipoPolizas()->firstWhere('tipo', 'Dr')->id,
-            'descripcion' => 'Depósito a bancos',
-            'fecha' => '2026-03-15',
-            'lineas' => $lineas,
-        ];
+        $user = $this->signIn();
+        $this->ledger('POST', '/empresas/1/polizas', $this->detail(), 201);
+        $this->ledger('PUT', '/empresas/1/polizas/8', $this->detail());
+        $tampered = $this->form + ['finalizado' => false, 'total_cargos' => '1'];
+        $tampered['lineas'][0]['contenedor_poliza_id'] = 99;
+
+        $this->post(route('empresas.polizas.store', 1), $tampered)->assertRedirect(route('empresas.polizas.index', 1));
+        $this->put(route('empresas.polizas.update', [1, 8]), $this->form)->assertRedirect(route('empresas.polizas.index', 1));
+
+        $this->assertLedgerReceived('POST', '/empresas/1/polizas', $this->form);
+        $this->assertLedgerReceived('PUT', '/empresas/1/polizas/8', $this->form);
+        // The core's audit log depends on it.
+        Http::assertSent(fn ($request) => $request->method() === 'POST' && $request->hasHeader('X-User-Id', (string) $user->id));
     }
 
-    private function linea(string $numero, string $cargo, string $abono): array
+    public function test_line_errors_keep_their_position(): void
     {
-        return ['cuenta_id' => $this->cuenta($numero)->id, 'descripcion' => null, 'cargo' => $cargo, 'abono' => $abono];
+        $this->ledgerError('POST', '/empresas/1/polizas', 400, 'validation_failed', 'Los datos no son válidos.', [
+            'lineas.1.cargo' => ['Cada línea debe tener cargo o abono, no ambos.'],
+            'lineas' => ['Los totales de cargos y abonos deben ser iguales.'],
+        ]);
+
+        $this->post(route('empresas.polizas.store', 1), $this->form)->assertSessionHasErrors(['lineas.1.cargo', 'lineas']);
     }
 
-    public function test_posting_a_balanced_entry_updates_accounts_and_their_ancestors(): void
+    public function test_a_failed_write_is_never_retried(): void
     {
-        $this->post(route('empresas.polizas.store', $this->empresa), $this->payload([
-            $this->linea('1102', '1500.50', '0'),
-            $this->linea('1101', '0', '1500.50'),
-        ]))->assertSessionHasNoErrors()->assertRedirect(route('empresas.polizas.index', $this->empresa));
+        $this->ledgerRaw('POST', '/empresas/1/polizas', 'gateway timeout', 504);
 
-        $poliza = ContenedorPoliza::sole();
-        $this->assertSame('1500.50', $poliza->total_cargos);
-        $this->assertTrue($poliza->finalizado);
+        $this->from(route('empresas.polizas.create', 1))->post(route('empresas.polizas.store', 1), $this->form)
+            ->assertRedirect(route('empresas.polizas.create', 1))
+            // It may have been saved, so the message must not invite a blind retry.
+            ->assertSessionHas('error', 'No pudimos confirmar si la operación se guardó. Revisa la lista antes de volver a intentarlo.');
 
-        $this->assertSame('1500.50', $this->cuenta('1102')->cargo);
-        $this->assertSame('1500.50', $this->cuenta('1101')->haber);
-        // Parent 1100 rolls up both children.
-        $this->assertSame('1500.50', $this->cuenta('1100')->cargo);
-        $this->assertSame('1500.50', $this->cuenta('1100')->haber);
+        $this->assertSame(1, $this->ledgerCalls('POST', '/empresas/1/polizas'));
     }
 
-    public function test_unbalanced_entries_are_rejected(): void
+    public function test_posted_entries_have_no_delete_route(): void
     {
-        $this->post(route('empresas.polizas.store', $this->empresa), $this->payload([
-            $this->linea('1102', '100', '0'),
-            $this->linea('1101', '0', '99.99'),
-        ]))->assertSessionHasErrors('lineas');
-
-        $this->assertDatabaseCount('contenedores_polizas', 0);
-    }
-
-    public function test_a_line_cannot_have_both_or_neither_side(): void
-    {
-        $this->post(route('empresas.polizas.store', $this->empresa), $this->payload([
-            $this->linea('1102', '100', '100'),
-            $this->linea('1101', '0', '0'),
-        ]))->assertSessionHasErrors(['lineas.0.cargo', 'lineas.1.cargo']);
-    }
-
-    public function test_only_detail_accounts_of_the_same_company_can_be_used(): void
-    {
-        $otra = $this->empresaConCatalogo();
-        $ajena = $otra->cuentas()->where('numero', '1101')->first();
-
-        $this->post(route('empresas.polizas.store', $this->empresa), $this->payload([
-            ['cuenta_id' => $ajena->id, 'cargo' => '10', 'abono' => '0'],
-            $this->linea('1100', '0', '10'), // summary account
-        ]))->assertSessionHasErrors(['lineas.0.cuenta_id', 'lineas.1.cuenta_id']);
-    }
-
-    public function test_journal_type_must_belong_to_the_company(): void
-    {
-        $otra = $this->empresaConCatalogo();
-
-        $this->post(route('empresas.polizas.store', $this->empresa), $this->payload(
-            [$this->linea('1102', '10', '0'), $this->linea('1101', '0', '10')],
-            ['tipo_poliza_id' => $otra->tipoPolizas()->first()->id],
-        ))->assertSessionHasErrors('tipo_poliza_id');
-    }
-
-    public function test_editing_an_entry_reverses_the_previous_balances(): void
-    {
-        $this->post(route('empresas.polizas.store', $this->empresa), $this->payload([
-            $this->linea('1102', '100', '0'),
-            $this->linea('1101', '0', '100'),
-        ]));
-        $poliza = ContenedorPoliza::sole();
-
-        $this->put(route('empresas.polizas.update', [$this->empresa, $poliza]), $this->payload([
-            $this->linea('1201', '40', '0'),
-            $this->linea('1101', '0', '40'),
-        ]))->assertSessionHasNoErrors();
-
-        $this->assertSame('0.00', $this->cuenta('1102')->cargo, 'old debit reversed');
-        $this->assertSame('40.00', $this->cuenta('1101')->haber);
-        $this->assertSame('40.00', $this->cuenta('1201')->cargo);
-        $this->assertSame('40.00', $this->cuenta('1200')->cargo, 'new parent updated');
-        $this->assertSame('0.00', $this->cuenta('1100')->cargo, 'old parent reversed');
-        $this->assertSame('40.00', $poliza->fresh()->total_cargos);
-        $this->assertSame(2, $poliza->lineasPolizas()->count());
-    }
-
-    public function test_posted_entries_cannot_be_deleted(): void
-    {
-        $this->post(route('empresas.polizas.store', $this->empresa), $this->payload([
-            $this->linea('1102', '10', '0'),
-            $this->linea('1101', '0', '10'),
-        ]));
-        $poliza = ContenedorPoliza::sole();
-
-        $this->delete("/empresas/{$this->empresa->id}/polizas/{$poliza->id}")->assertMethodNotAllowed();
-        $this->assertModelExists($poliza);
-    }
-
-    public function test_non_numeric_ids_are_validation_errors_not_database_errors(): void
-    {
-        $this->post(route('empresas.polizas.store', $this->empresa), $this->payload(
-            [['cuenta_id' => 'abc', 'cargo' => '10', 'abono' => '0'], $this->linea('1101', '0', '10')],
-            ['tipo_poliza_id' => 'x'],
-        ))->assertSessionHasErrors(['tipo_poliza_id', 'lineas.0.cuenta_id']);
-
-        $this->get('/empresas/abc/polizas')->assertNotFound();
-    }
-
-    public function test_entries_of_another_company_are_not_reachable(): void
-    {
-        $otra = $this->empresaConCatalogo();
-        $this->post(route('empresas.polizas.store', $this->empresa), $this->payload([
-            $this->linea('1102', '10', '0'),
-            $this->linea('1101', '0', '10'),
-        ]));
-        $poliza = ContenedorPoliza::sole();
-
-        $this->get(route('empresas.polizas.show', [$otra, $poliza]))->assertNotFound();
-        $this->put(route('empresas.polizas.update', [$otra, $poliza]), [])->assertNotFound();
+        $this->delete('/empresas/1/polizas/8')->assertMethodNotAllowed();
     }
 }

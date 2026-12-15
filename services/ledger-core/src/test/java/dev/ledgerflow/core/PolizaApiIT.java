@@ -5,10 +5,14 @@ import static org.hamcrest.Matchers.aMapWithSize;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.nullValue;
+import static org.junit.jupiter.api.Assertions.assertTimeout;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.math.BigDecimal;
+import java.sql.Connection;
+import java.sql.Statement;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -67,6 +71,23 @@ class PolizaApiIT extends ApiTest {
         assertThat(saldo(empresa, "1101")).isEqualTo("0.00/1500.50");
         assertThat(saldo(empresa, "1100")).isEqualTo("1500.50/1500.50");
         assertThat(saldo(empresa, "1200")).isEqualTo("0.00/0.00");
+    }
+
+    @Test
+    void aWriteGivesUpWhenTheEmpresaStaysLocked() throws Exception {
+        Map<String, Object> body = poliza(linea("1102", "10", "0"), linea("1101", "0", "10"));
+        try (Connection other = TestDatabase.connect(TestDatabase.MAIN); Statement statement = other.createStatement()) {
+            other.setAutoCommit(false);
+            statement.executeQuery("SELECT id FROM empresas WHERE id = " + empresa + " FOR UPDATE");
+
+            assertTimeout(Duration.ofSeconds(12), () -> post(url, body)
+                    .andExpect(status().isConflict())
+                    .andExpect(jsonPath("$.error").value("conflict")));
+            other.rollback();
+        }
+        assertThat(count("contenedores_polizas")).isZero();
+
+        post(url, body).andExpect(status().isCreated());
     }
 
     @Test

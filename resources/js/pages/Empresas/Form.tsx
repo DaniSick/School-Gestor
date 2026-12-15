@@ -5,7 +5,18 @@ import { FormActions, FormField, PageHeader } from '@/components/molecules';
 import { routes } from '@/lib/routes';
 import type { Empresa } from '@/types';
 
-type EmpresaForm = Omit<Empresa, 'id'>;
+/** Field names the accounting core expects (and uses as keys for validation errors). */
+interface EmpresaForm {
+    nombre: string;
+    razon_social: string;
+    rfc: string;
+    direccion: string;
+    telefono: string;
+    email: string;
+    representante_legal: string;
+    fecha_creacion: string;
+    estatus: boolean;
+}
 
 const textFields: { key: Exclude<keyof EmpresaForm, 'estatus'>; label: string; type?: string; wide?: boolean }[] = [
     { key: 'nombre', label: 'Nombre comercial' },
@@ -21,13 +32,13 @@ const textFields: { key: Exclude<keyof EmpresaForm, 'estatus'>; label: string; t
 export default function EmpresaFormPage({ empresa }: { empresa?: Empresa }) {
     const form = useForm<EmpresaForm>({
         nombre: empresa?.nombre ?? '',
-        razon_social: empresa?.razon_social ?? '',
+        razon_social: empresa?.razonSocial ?? '',
         rfc: empresa?.rfc ?? '',
         direccion: empresa?.direccion ?? '',
         telefono: empresa?.telefono ?? '',
         email: empresa?.email ?? '',
-        representante_legal: empresa?.representante_legal ?? '',
-        fecha_creacion: empresa?.fecha_creacion?.slice(0, 10) ?? '',
+        representante_legal: empresa?.representanteLegal ?? '',
+        fecha_creacion: empresa?.fechaCreacion ?? '',
         estatus: empresa?.estatus ?? true,
     });
 

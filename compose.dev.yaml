@@ -26,15 +26,15 @@ services:
             - sail
         depends_on:
             - pgsql
-            - reports
+            - ledger-core
             - redis
             - meilisearch
             - mailpit
             - selenium
-    reports:
+    ledger-core:
         build:
-            context: ./services/reports
-        image: 'ledgerflow-reports:dev'
+            context: ./services/ledger-core
+        image: 'ledgerflow-ledger-core:dev'
         environment:
             DB_CONNECTION: '${DB_CONNECTION}'
             DB_HOST: '${DB_HOST}'
@@ -42,7 +42,7 @@ services:
             DB_DATABASE: '${DB_DATABASE}'
             DB_USERNAME: '${DB_USERNAME}'
             DB_PASSWORD: '${DB_PASSWORD}'
-            REPORTS_SERVICE_TOKEN: '${REPORTS_SERVICE_TOKEN}'
+            LEDGER_CORE_TOKEN: '${LEDGER_CORE_TOKEN}'
         networks:
             - sail
         depends_on:

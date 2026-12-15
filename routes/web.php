@@ -10,11 +10,11 @@ use App\Http\Controllers\ReporteController;
 use App\Http\Controllers\TipoPolizaController;
 use Illuminate\Support\Facades\Route;
 
-// Numeric ids only: avoids database errors (PostgreSQL rejects non-numeric bigint input) and gives 404s.
-Route::pattern('empresa', '[0-9]+');
-Route::pattern('cuenta', '[0-9]+');
-Route::pattern('tipoPoliza', '[0-9]+');
-Route::pattern('poliza', '[0-9]+');
+// Numeric ids only; anything else is a 404 without calling the accounting core.
+Route::pattern('empresa', '[0-9]{1,18}');
+Route::pattern('cuenta', '[0-9]{1,18}');
+Route::pattern('tipoPoliza', '[0-9]{1,18}');
+Route::pattern('poliza', '[0-9]{1,18}');
 
 Route::redirect('/', '/dashboard');
 
@@ -31,9 +31,9 @@ Route::middleware('auth')->group(function () {
 
     Route::resource('empresas', EmpresaController::class)->except('show');
 
-    // Everything below belongs to one company. scopeBindings() guarantees that a child
-    // model in the URL (cuenta, tipo de póliza, póliza) belongs to {empresa}, otherwise 404.
-    Route::prefix('empresas/{empresa}')->name('empresas.')->scopeBindings()->group(function () {
+    // Everything below belongs to one company. The accounting core looks every record up within
+    // {empresa} and answers 404 when it belongs to another one.
+    Route::prefix('empresas/{empresa}')->name('empresas.')->group(function () {
         Route::resource('cuentas', CuentaController::class)->except('show');
         Route::resource('tipos-polizas', TipoPolizaController::class)
             ->parameters(['tipos-polizas' => 'tipoPoliza'])
@@ -44,8 +44,7 @@ Route::middleware('auth')->group(function () {
         Route::get('reportes', [ReporteController::class, 'index'])->name('reportes.index');
         Route::get('reportes/balanza', [ReporteController::class, 'balanza'])->name('reportes.balanza');
         Route::get('reportes/diario', [ReporteController::class, 'diario'])->name('reportes.diario');
-        Route::get('reportes/{reporte}.pdf', [ReporteController::class, 'pdf'])
-            ->whereIn('reporte', ['balanza', 'diario'])
-            ->name('reportes.pdf');
+        Route::get('reportes/balanza.pdf', [ReporteController::class, 'balanzaPdf'])->name('reportes.balanza.pdf');
+        Route::get('reportes/diario.pdf', [ReporteController::class, 'diarioPdf'])->name('reportes.diario.pdf');
     });
 });

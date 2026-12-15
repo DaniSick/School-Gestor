@@ -83,6 +83,31 @@ test('posting a balanced entry updates balances and both reports', async ({ page
     await expect(page.getByText('Depósito inicial E2E')).toBeVisible();
 });
 
+test('editing an entry replaces its amounts and balances', async ({ page }) => {
+    const { id } = await createEmpresa(page);
+    await page.goto(`/empresas/${id}/polizas/create`);
+    await page.getByLabel('Tipo').selectOption({ index: 1 });
+    await page.getByLabel('Descripción').fill('Por corregir');
+    await fillLine(page, 1, /^1102/, 'Cargo', '300');
+    await fillLine(page, 2, /^1101/, 'Abono', '300');
+    await page.getByRole('button', { name: 'Guardar póliza' }).click();
+    await expect(page.getByText('Póliza registrada con éxito.')).toBeVisible();
+
+    await page.getByRole('row', { name: /Por corregir/ }).getByRole('link', { name: 'Editar' }).click();
+    // The form opens with the stored lines.
+    await expect(page.getByLabel('Cargo de la línea 1')).toHaveValue('300.00');
+    await page.getByLabel('Cargo de la línea 1').fill('120.25');
+    await page.getByLabel('Abono de la línea 2').fill('120.25');
+    await page.getByRole('button', { name: 'Guardar póliza' }).click();
+    await expect(page.getByText('Póliza actualizada con éxito.')).toBeVisible();
+
+    await page.getByRole('link', { name: 'Por corregir' }).click();
+    await expect(page.getByRole('row', { name: /Totales/ })).toContainText('$120.25');
+    await page.goto(`/empresas/${id}/cuentas`);
+    await expect(page.getByText('$120.25').first()).toBeVisible();
+    await expect(page.getByText('$300.00')).toHaveCount(0);
+});
+
 test('an unbalanced entry is rejected by the server', async ({ page }) => {
     const { id } = await createEmpresa(page);
 

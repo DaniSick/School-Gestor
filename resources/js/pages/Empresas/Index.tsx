@@ -9,7 +9,7 @@ import type { Empresa, Paginated } from '@/types';
 const columns: Column<Empresa>[] = [
     { header: 'Nombre', cell: (e) => <span className="font-medium text-slate-900">{e.nombre}</span> },
     { header: 'RFC', cell: (e) => <span className="font-mono">{e.rfc}</span> },
-    { header: 'Representante', cell: (e) => e.representante_legal },
+    { header: 'Representante', cell: (e) => e.representanteLegal },
     { header: 'Estatus', cell: (e) => <Badge tone={e.estatus ? 'success' : 'neutral'}>{e.estatus ? 'Activa' : 'Inactiva'}</Badge> },
     {
         header: 'Acciones',
@@ -39,7 +39,7 @@ export default function EmpresasIndex({ empresas }: { empresas: Paginated<Empres
         <>
             <Head title="Empresas" />
             <PageHeader title="Empresas" subtitle="Cada empresa lleva su propio catálogo de cuentas y pólizas." actions={nueva} />
-            <DataTable rows={empresas.data} columns={columns} rowKey={(e) => e.id} empty="Aún no hay empresas registradas." emptyAction={nueva} after={<Pagination page={empresas} />} />
+            <DataTable rows={empresas.data} columns={columns} rowKey={(e) => e.id} empty="Aún no hay empresas registradas." emptyAction={nueva} after={<Pagination result={empresas} />} />
         </>
     );
 }

@@ -1,57 +1,47 @@
-# Backend (Laravel)
+# Web layer (Laravel)
+
+Laravel handles sign-in, users, sessions and pages. Accounting rules live in the
+[Java core](Ledger-Core.md); none are duplicated here.
 
 ## Structure
 
 ```
 app/
 ├── Http/
-│   ├── Controllers/        Thin controllers, one per resource (+ Auth/)
-│   ├── Middleware/         HandleInertiaRequests (shared props)
-│   └── Requests/           Form requests: all input validation lives here
-├── Models/                 Eloquent models (domain vocabulary in Spanish)
-├── Console/Commands/       ledger:recalculate-balances, polizas:add-predefined
-├── Services/
-│   ├── AccountBalances.php Single owner of rolled-up balances (apply / recalculate)
-│   ├── PolizaService.php   Posting/editing entries, transactional
-│   └── Reports/            HTTP client for the Spring Boot reports service
-└── Support/Money.php       Integer-cents money helpers
+│   ├── Controllers/     One per resource: ask a port, render a page or redirect
+│   ├── Middleware/      HandleInertiaRequests (props shared by every page)
+│   └── Requests/        Sign-in, registration and report period
+├── Ledger/
+│   ├── Contracts/       Ports: Companies, Accounts, EntryTypes, JournalEntries, Reports
+│   ├── Http/            Adapters that call ledger-core, over a shared LedgerClient
+│   └── Exceptions/      What can go wrong, with messages safe to show
+├── Console/Commands/    ledger:recalculate-balances
+└── Models/              User, Menu
 ```
 
-## Routing and company scoping
+`AppServiceProvider::$bindings` connects each port to its adapter.
 
-All accounting resources are nested under a company and declared with `scopeBindings()`:
+## How failures are handled
 
-```php
-Route::prefix('empresas/{empresa}')->name('empresas.')->scopeBindings()->group(function () {
-    Route::resource('cuentas', CuentaController::class)->except('show');
-    Route::resource('polizas', PolizaController::class);
-    // ...
-});
-```
+| Exception | Cause | The user sees |
+|---|---|---|
+| `LedgerValidationFailed` | Invalid data | The form again, with an error per field |
+| `LedgerRejected` | A business rule refused it | A message on the same page |
+| `LedgerNotFound` | Missing, or of another company | 404 |
+| `LedgerUnavailable` | Core down, failing or misconfigured | Outage screen (503) |
+| `LedgerOutcomeUnknown` | A write got no usable answer, so it may have been saved | A message asking to check the list before trying again |
 
-Route parameters are constrained to digits (`Route::pattern`), and DB-backed validation rules start
-with `bail`, so malformed ids produce a 404 or a validation error instead of a database exception on
-PostgreSQL.
-
-Laravel resolves `{cuenta}` through `$empresa->cuentas()`, so a URL mixing companies is a 404 before
-any controller code runs. Relationship names on `Empresa` match the route parameters
-(`cuentas`, `tipoPolizas`, `polizas`) for this reason.
-
-## Shared Inertia props
-
-`HandleInertiaRequests::share()` exposes `appName`, `auth.user` (id, name, email only), `flash`
-(`success`/`error`) and the company list for the switcher (id and name only).
-
-## Reports
-
-`App\Services\Reports\ReportsClient` calls the reports service with `X-Service-Token`, a 3 s connect
-timeout and at most two attempts (only network errors and 5xx are retried). Non-JSON responses are
-treated as an outage. Any connection or HTTP error becomes a `ReportsUnavailableException`, which
-controllers turn into a friendly flash message. Configuration: `config/services.php` → `reports`.
+Reads are attempted twice on network errors and 5xx. Writes are sent once, because repeating one whose answer
+was lost could post it twice. They wait up to 20 s, longer than the core's 5 s lock timeout, so a busy company gets
+a clear refusal rather than silence.
 
 ## Conventions
 
-* Validation only in form requests; controllers receive `$request->validated()`.
-* Multi-step writes go through a service inside `DB::transaction`.
-* Money is never compared as float: use `App\Support\Money`.
-* No query inside loops over user data; the account tree is loaded with one query per request.
+* Controllers forward only the fields they know, under the names the core uses in its errors.
+* Route ids are digits only, so malformed URLs are a 404 without calling the core.
+* Page props override shared props with the same key: shared props need names no page uses.
+
+## Tests
+
+Feature tests replace the core with `Tests\Support\FakesLedger`. It validates every request and every faked
+response against the OpenAPI contract, so a test cannot pass with data the real service would never accept or send.

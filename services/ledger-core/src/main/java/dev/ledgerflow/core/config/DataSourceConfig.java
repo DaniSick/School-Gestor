@@ -29,6 +29,9 @@ public class DataSourceConfig {
         ds.setConnectionTimeout(10_000);
         // Flyway is the first user of the pool and retries until the database is reachable (spring.flyway.connect-retries).
         ds.setInitializationFailTimeout(-1);
+        // Give up on a busy row (409) well before the caller's timeout, so it always learns the outcome of a write.
+        ds.setConnectionInitSql(settings.connection().equals("pgsql")
+                ? "SET lock_timeout = '5s'" : "SET SESSION innodb_lock_wait_timeout = 5");
         // Send JDBC batches (journal lines, balances) in few round trips.
         ds.addDataSourceProperty(settings.connection().equals("pgsql") ? "reWriteBatchedInserts" : "rewriteBatchedStatements", "true");
         return ds;

@@ -2,15 +2,15 @@
 
 namespace Tests;
 
-use App\Models\Empresa;
 use App\Models\User;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Tests\Support\FakesLedger;
 
 abstract class TestCase extends BaseTestCase
 {
-    use RefreshDatabase;
+    use FakesLedger, RefreshDatabase;
 
     /** Roles must exist: users.id_rol has a FK with default 2 ("User"). */
     protected bool $seed = true;
@@ -23,14 +23,5 @@ abstract class TestCase extends BaseTestCase
         $this->actingAs($user);
 
         return $user;
-    }
-
-    /** Company with the default chart of accounts and journal types. */
-    protected function empresaConCatalogo(array $attributes = []): Empresa
-    {
-        $empresa = Empresa::factory()->create($attributes);
-        $empresa->cargarCuentasPredeterminadas();
-
-        return $empresa;
     }
 }

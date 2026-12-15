@@ -6,27 +6,33 @@
 Multi-company **double-entry accounting system**: chart of accounts, balanced journal entries, trial
 balance and general journal (screen + PDF).
 
-**Stack:** Laravel 13 · React 19 + TypeScript (Inertia.js) · Tailwind CSS 4 · Spring Boot reports
-service · PostgreSQL / MySQL · Docker (Compose / Swarm) · GitHub Actions.
+**Stack:** Java 25 + Spring Boot (accounting core) · Laravel 13 (web layer) · React 19 + TypeScript (Inertia.js) ·
+Tailwind CSS 4 · PostgreSQL / MySQL · Docker (Compose / Swarm) · GitHub Actions.
+
+## Architecture in one line
+
+Browser (React) → Laravel (sign-in, pages) → Java core (accounting rules, balances, reports) → PostgreSQL or MySQL.
 
 ## Highlights
 
-* **Correct accounting core** — double-entry validation, balances rolled up the account hierarchy,
-  transactional posting with reversal on edit, integer-cents money.
-* **Tenant isolation** — every company-scoped URL is resolved through the company (`scopeBindings`).
-* **Database-agnostic** — PostgreSQL by default, MySQL supported; CI tests both.
-* **Clean frontend** — atomic design (atoms → molecules → organisms → templates → pages), strict TypeScript.
-* **Quality gates** — Pint, PHPUnit feature tests, TypeScript, CodeQL, dependency review, audits,
-  protected branches.
+* **Java accounting core, hexagonal** — double entry, balances rolled up the account tree and reports, in a
+  domain free of framework code. ArchUnit enforces the boundaries.
+* **Two backends, one contract** — Java and Laravel are both tested against the same OpenAPI file.
+* **Laravel through ports and adapters** — controllers do not know there is an HTTP service behind, and the
+  app explains itself when that service is down.
+* **React with atomic design** — atoms → molecules → organisms → templates → pages, strict TypeScript.
+* **Tested on real databases** — JUnit with Testcontainers on PostgreSQL and MySQL, PHPUnit, and Playwright
+  driving a browser against the packaged stack.
+* **Quality gates** — coverage minimums, CodeQL, dependency and image scans, protected branches.
 
 ## Quick start
 
-Run the whole packaged stack (web app, queue, scheduler, reports service, PostgreSQL, Redis):
+Run the whole packaged stack (web app, queue, scheduler, Java core, PostgreSQL, Redis):
 
 ```bash
 cp .env.example .env
-# set APP_KEY (base64:…), DB_PASSWORD and REPORTS_SERVICE_TOKEN
-docker compose up -d --build
+# set APP_KEY (base64:…), DB_PASSWORD and LEDGER_CORE_TOKEN
+docker compose up -d --build --wait
 docker compose exec app php artisan db:seed
 ```
 
@@ -39,7 +45,7 @@ Docker Swarm, secrets and development with Sail: see [Deployment](docs/Deploymen
 Full technical documentation lives in [`docs/`](docs/Home.md) and is published to the
 [project wiki](https://github.com/DaniSick/ledgerflow/wiki):
 [Architecture](docs/Architecture.md) · [Domain model](docs/Domain-Model.md) ·
-[Backend](docs/Backend.md) · [Frontend](docs/Frontend.md) · [Reports service](docs/Reports-Service.md) ·
+[Ledger core](docs/Ledger-Core.md) · [Web layer](docs/Backend.md) · [Frontend](docs/Frontend.md) ·
 [Development](docs/Development.md) · [Deployment](docs/Deployment.md) ·
 [CI/CD](docs/CI-CD.md) · [Security](docs/Security.md) · [ADRs](docs/adr/README.md)
 

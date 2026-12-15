@@ -25,8 +25,10 @@
         "laravel/sail": "^1.26",
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.6",
+        "opis/json-schema": "^2.6",
         "phpunit/phpunit": "^13.5",
-        "rector/rector": "^2.9"
+        "rector/rector": "^2.9",
+        "symfony/yaml": "^8.2"
     },
     "autoload": {
         "psr-4": {

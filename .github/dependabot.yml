@@ -29,14 +29,14 @@ updates:
       - dependency-name: mysql
         update-types: [version-update:semver-major]
   - package-ecosystem: maven
-    directory: /services/reports
+    directory: /services/ledger-core
     target-branch: demo
     schedule: { interval: weekly }
     groups:
       maven-minor:
         update-types: [minor, patch]
   - package-ecosystem: docker
-    directory: /services/reports
+    directory: /services/ledger-core
     target-branch: demo
     schedule: { interval: monthly }
   - package-ecosystem: docker

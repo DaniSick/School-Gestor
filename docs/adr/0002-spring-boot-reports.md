@@ -1,6 +1,6 @@
 # ADR-0002: Reports in a Spring Boot microservice
 
-**Status:** Accepted · 2026-12
+**Status:** Extended by [ADR-0005](0005-java-accounting-core.md) · 2026-12
 
 ## Context
 Report generation (trial balance, general journal, PDFs) was done inside Livewire components with an

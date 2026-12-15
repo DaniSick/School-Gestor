@@ -110,8 +110,7 @@ table and index only when it is missing:
   keys and indexes Laravel used. The exception is `cuentas.tipo`, a `varchar(20)` with a CHECK instead of an ENUM (MySQL)
   or `varchar(255)` (PostgreSQL).
 
-Laravel must not create these tables as well: if its accounting migrations run after `V1`, they fail because the tables
-(or the reporting indexes) already exist. Remove them or guard them with `Schema::hasTable` / `Schema::hasIndex`.
+Laravel no longer has migrations for these tables.
 
 MySQL cannot roll back DDL. If `V1` is interrupted there, delete its failed row from `ledger_schema_history` and restart:
 it continues with whatever is missing.
@@ -139,7 +138,7 @@ Only Docker is needed. Run it from the root of the repository, because a test co
 
 ```bash
 docker run --rm --network host --memory 1500m \
-  -v "$PWD":/repo -v ledgerflow-reports-m2:/root/.m2 -v /var/run/docker.sock:/var/run/docker.sock \
+  -v "$PWD":/repo -v ledgerflow-m2:/root/.m2 -v /var/run/docker.sock:/var/run/docker.sock \
   -e MAVEN_OPTS=-Xmx512m -w /repo/services/ledger-core \
   maven:3-eclipse-temurin-25 ./mvnw -B verify
 

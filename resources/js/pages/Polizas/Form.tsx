@@ -4,13 +4,13 @@ import { Card, Input, Select } from '@/components/atoms';
 import { FormActions, FormField, PageHeader } from '@/components/molecules';
 import { emptyLine, JournalLinesEditor, useJournalTotals, type LineaForm } from '@/components/organisms';
 import { routes } from '@/lib/routes';
-import type { CuentaRef, EmpresaRef, Poliza, TipoPoliza } from '@/types';
+import type { CuentaRef, EmpresaRef, PolizaDetalle, TipoPoliza } from '@/types';
 
 interface Props {
     empresa: EmpresaRef;
     tipos: TipoPoliza[];
     cuentas: CuentaRef[];
-    poliza?: Poliza;
+    poliza?: PolizaDetalle;
     hoy: string;
 }
 
@@ -23,11 +23,11 @@ interface PolizaForm {
 
 export default function PolizaFormPage({ empresa, tipos, cuentas, poliza, hoy }: Props) {
     const form = useForm<PolizaForm>({
-        tipo_poliza_id: poliza ? String(poliza.tipo_poliza_id) : '',
+        tipo_poliza_id: poliza ? String(poliza.tipo.id) : '',
         descripcion: poliza?.descripcion ?? '',
-        fecha: poliza?.fecha?.slice(0, 10) ?? hoy,
-        lineas: poliza?.lineas_polizas?.map((l) => ({
-            cuenta_id: l.cuenta_id,
+        fecha: poliza?.fecha ?? hoy,
+        lineas: poliza?.lineas.map((l) => ({
+            cuenta_id: l.cuenta.id,
             descripcion: l.descripcion ?? '',
             cargo: Number(l.cargo) ? l.cargo : '',
             abono: Number(l.abono) ? l.abono : '',
@@ -40,6 +40,7 @@ export default function PolizaFormPage({ empresa, tipos, cuentas, poliza, hoy }:
         // Empty amount inputs are sent as 0 so each line carries both sides explicitly.
         form.transform((d) => ({
             ...d,
+            tipo_poliza_id: Number(d.tipo_poliza_id),
             lineas: d.lineas.map((l) => ({ ...l, cargo: l.cargo || '0', abono: l.abono || '0' })),
         }));
         if (poliza) form.put(routes.polizas.show(empresa.id, poliza.id));

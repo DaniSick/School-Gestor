@@ -6,9 +6,9 @@
 |---|---|
 | Authentication | Session auth; login throttled (5 attempts per email+IP); session regenerated on login and invalidated on logout |
 | Registration | Role is not mass-assignable (new users always get the default role); password confirmation, min 8 chars |
-| Tenant isolation | Company-nested routes with `scopeBindings()`; company-scoped `exists`/`unique` validation rules |
-| Data integrity | Double-entry validation; transactional posting; deletion guards against cascading loss of entries |
-| Service-to-service | Reports service requires `X-Service-Token`; reachable only on the internal Docker network |
+| Company isolation | The Java core looks up every record within the company in the URL; another company's record is a 404 |
+| Data integrity | Double-entry validation; transactional posting with row locks; deletion guards against cascading loss of entries |
+| Service-to-service | The Java core requires `X-Service-Token` (constant-time comparison, refuses to start without one) and is reachable only on the internal Docker network. It trusts Laravel to have authenticated the user; `X-User-Id` is for its audit log |
 | XSS | React escaping; no `dangerouslySetInnerHTML` |
 | CSRF | Laravel CSRF protection (Inertia sends `X-XSRF-TOKEN`) |
 | Supply chain | Dependabot, Dependency Review, `composer audit`/`pnpm audit` in CI, secret scanning + push protection |

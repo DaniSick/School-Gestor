@@ -7,7 +7,7 @@
 # Any other database (managed service, existing container): set DB_CONNECTION/DB_HOST/DB_PORT in .env.
 #
 # Configuration comes from .env (see .env.example). In Swarm, prefer secrets: set APP_KEY_FILE,
-# DB_PASSWORD_FILE and REPORTS_SERVICE_TOKEN_FILE to /run/secrets/<name> (see docs/Deployment.md).
+# DB_PASSWORD_FILE and LEDGER_CORE_TOKEN_FILE to /run/secrets/<name> (see docs/Deployment.md).
 
 
 x-app-image: &app-image
@@ -34,9 +34,10 @@ x-app-env: &app-env
   REDIS_CLIENT: phpredis
   REDIS_HOST: redis
   INERTIA_SSR_ENABLED: "false"
-  REPORTS_SERVICE_URL: http://reports:8080
-  REPORTS_SERVICE_TOKEN: ${REPORTS_SERVICE_TOKEN:-}
-  REPORTS_SERVICE_TOKEN_FILE: ${REPORTS_SERVICE_TOKEN_FILE:-}
+  LEDGER_CORE_URL: http://ledger-core:8080
+  LEDGER_CORE_TOKEN: ${LEDGER_CORE_TOKEN:-}
+  LEDGER_CORE_TOKEN_FILE: ${LEDGER_CORE_TOKEN_FILE:-}
+  LEDGER_CORE_TIMEOUT: ${LEDGER_CORE_TIMEOUT:-8}
 
 x-deploy: &deploy
   restart_policy:
@@ -57,7 +58,7 @@ services:
       RUN_MIGRATIONS: ${RUN_MIGRATIONS:-true}
     ports:
       - "${APP_PORT:-8080}:8080"
-    depends_on: [redis]
+    depends_on: [redis, ledger-core]
     networks: [frontend, backend]
     restart: unless-stopped
     deploy:
@@ -92,24 +93,25 @@ services:
       <<: *deploy
       replicas: 1
 
-  reports:
-    image: ${REGISTRY:-ghcr.io/danisick}/ledgerflow-reports:${TAG:-latest}
+  # Accounting core: owns the accounting tables (Flyway) and every accounting rule.
+  ledger-core:
+    image: ${REGISTRY:-ghcr.io/danisick}/ledgerflow-ledger-core:${TAG:-latest}
     build:
-      context: services/reports
+      context: services/ledger-core
     environment:
       DB_CONNECTION: ${DB_CONNECTION:-pgsql}
       DB_HOST: ${DB_HOST:-pgsql}
       DB_PORT: ${DB_PORT:-5432}
       DB_DATABASE: ${DB_DATABASE:-ledgerflow}
-      DB_USERNAME: ${REPORTS_DB_USERNAME:-${DB_USERNAME:-ledgerflow}}
-      DB_PASSWORD: ${REPORTS_DB_PASSWORD:-${DB_PASSWORD:-}}
-      REPORTS_SERVICE_TOKEN: ${REPORTS_SERVICE_TOKEN:-}
+      DB_USERNAME: ${DB_USERNAME:-ledgerflow}
+      DB_PASSWORD: ${DB_PASSWORD:-}
+      LEDGER_CORE_TOKEN: ${LEDGER_CORE_TOKEN:-}
     # Internal only: no published port.
     networks: [backend]
     restart: unless-stopped
     deploy:
       <<: *deploy
-      replicas: ${REPORTS_REPLICAS:-1}
+      replicas: ${LEDGER_CORE_REPLICAS:-1}
       resources:
         limits: { cpus: "1.0", memory: 768M }
 
