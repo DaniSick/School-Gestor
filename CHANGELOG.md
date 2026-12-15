@@ -16,6 +16,13 @@ All notable changes. Format based on [Keep a Changelog](https://keepachangelog.c
 - Sail moved to `compose.dev.yaml` (`SAIL_FILES`); `compose.yaml` is the packaged stack.
 - https URLs are forced only when `APP_URL` is https (fixes plain-HTTP deployments).
 
+### Fixed
+- The companies page (`/empresas`) rendered blank: the shared `empresas` prop collided with the page's own.
+- Validation messages are now in Spanish.
+
+### Testing
+- Playwright end-to-end suite running in CI against the packaged stack; 80% PHP coverage gate.
+
 ## [0.1.0] - 2026-12-14
 
 ### Added

@@ -24,8 +24,9 @@ class HandleInertiaRequests extends Middleware
                 'success' => $request->session()->get('success'),
                 'error' => $request->session()->get('error'),
             ],
-            // Lightweight company list for the company switcher (id + name only).
-            'empresas' => fn () => $user
+            // Lightweight company list for the company switcher (id + name only). Page props override
+            // shared props with the same key, so this must not be named like any page prop ("empresas").
+            'empresasDisponibles' => fn () => $user
                 ? Empresa::query()->orderBy('nombre')->get(['id', 'nombre'])
                 : [],
         ];

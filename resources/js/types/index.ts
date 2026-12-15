@@ -83,6 +83,6 @@ export interface SharedProps {
     appName: string;
     auth: { user: User | null };
     flash: { success: string | null; error: string | null };
-    empresas: EmpresaRef[];
+    empresasDisponibles: EmpresaRef[];
     [key: string]: unknown;
 }

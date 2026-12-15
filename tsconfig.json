@@ -16,5 +16,5 @@
         "types": ["vite/client", "node"],
         "paths": { "@/*": ["./resources/js/*"] }
     },
-    "include": ["resources/js/**/*.ts", "resources/js/**/*.tsx", "vite.config.ts"]
+    "include": ["resources/js/**/*.ts", "resources/js/**/*.tsx", "vite.config.ts", "e2e/**/*.ts", "playwright.config.ts"]
 }

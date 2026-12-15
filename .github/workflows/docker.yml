@@ -125,6 +125,23 @@ jobs:
             $r = app(App\Services\Reports\ReportsClient::class)->balanza($e, now()->startOfYear()->toDateString(), now()->toDateString(), true);
             if (! isset($r["cuentas"])) { throw new RuntimeException("bad report"); }
             echo "balanza ok: ".count($r["cuentas"])." cuentas\n";'
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: End-to-end browser tests
+        run: pnpm e2e
+        env:
+          E2E_BASE_URL: http://localhost:8080
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report-${{ matrix.db }}
+          path: playwright-report
+          retention-days: 7
       - name: Logs on failure
         if: failure()
         run: docker compose --env-file ci.env $FILES logs --tail 100
