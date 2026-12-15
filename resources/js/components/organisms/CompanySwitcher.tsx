@@ -1,6 +1,5 @@
 import { router, usePage } from '@inertiajs/react';
-import { Building2 } from 'lucide-react';
-import { Select } from '@/components/atoms';
+import { Combobox } from '@/components/molecules';
 import { useEmpresaActiva } from '@/hooks/useEmpresaActiva';
 import { routes } from '@/lib/routes';
 
@@ -11,22 +10,21 @@ export function CompanySwitcher() {
 
     if (empresas.length === 0) return null;
 
-    const onChange = (id: number) => {
+    const onChange = (value: string) => {
+        const id = Number(value);
         recordar(id);
         const section = url.match(/^\/empresas\/\d+\/([a-z-]+)/)?.[1];
-        router.visit(section ? `/empresas/${id}/${section}` : routes.cuentas.index(id));
+        router.visit(section && section !== 'edit' ? `/empresas/${id}/${section}` : routes.cuentas.index(id));
     };
 
     return (
-        <label className="flex items-center gap-2 text-sm text-slate-600">
-            <Building2 className="size-4" aria-hidden />
-            <span className="sr-only">Empresa activa</span>
-            <Select
-                className="w-56"
-                value={activa?.id ?? ''}
-                onChange={(e) => onChange(Number(e.target.value))}
-                options={empresas.map((e) => ({ value: e.id, label: e.nombre }))}
-            />
-        </label>
+        <Combobox
+            aria-label="Empresa activa"
+            className="w-64 max-w-full"
+            searchPlaceholder="Buscar empresa…"
+            value={activa ? String(activa.id) : ''}
+            onChange={onChange}
+            options={empresas.map((e) => ({ value: String(e.id), label: e.nombre }))}
+        />
     );
 }

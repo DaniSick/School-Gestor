@@ -1,6 +1,6 @@
 import { Head } from '@inertiajs/react';
 import { Download } from 'lucide-react';
-import { buttonClasses, Money } from '@/components/atoms';
+import { buttonVariants, Money } from '@/components/atoms';
 import { PageHeader } from '@/components/molecules';
 import { DataTable, ReportFilters } from '@/components/organisms';
 import { formatDate } from '@/lib/format';
@@ -34,7 +34,7 @@ export default function Balanza({ empresa, reporte, filtros }: Props) {
                 subtitle={`${empresa.nombre} · ${formatDate(reporte.desde)} – ${formatDate(reporte.hasta)}`}
                 actions={
                     // Plain anchor: a file download must not go through Inertia's XHR.
-                    <a href={pdf} className={buttonClasses('secondary')}>
+                    <a href={pdf} className={buttonVariants({ variant: 'outline' })}>
                         <Download className="size-4" /> Descargar PDF
                     </a>
                 }

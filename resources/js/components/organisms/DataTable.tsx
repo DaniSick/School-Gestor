@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import { Card } from '@/components/atoms';
+import { cn } from 'cn';
+import { Card, Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@/components/atoms';
 import { EmptyState } from '@/components/molecules';
-import { cn } from '@/lib/cn';
 
 export interface Column<T> {
     header: string;
@@ -26,35 +26,33 @@ const alignClass = { left: 'text-left', right: 'text-right', center: 'text-cente
 /** Generic, column-driven table used by every listing page. */
 export function DataTable<T>({ rows, columns, rowKey, empty, emptyAction, footer, after }: DataTableProps<T>) {
     return (
-        <Card className="overflow-hidden">
+        <Card className="gap-0 overflow-hidden py-0">
             {rows.length === 0 ? (
                 <EmptyState title={empty} action={emptyAction} />
             ) : (
-                <div className="overflow-x-auto">
-                    <table className="min-w-full divide-y divide-slate-200 text-sm">
-                        <thead className="bg-slate-50">
-                            <tr>
-                                {columns.map((c) => (
-                                    <th key={c.header} scope="col" className={cn('px-4 py-3 font-semibold text-slate-600', alignClass[c.align ?? 'left'])}>
-                                        {c.header}
-                                    </th>
-                                ))}
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-100">
-                            {rows.map((row) => (
-                                <tr key={rowKey(row)} className="hover:bg-slate-50/60">
-                                    {columns.map((c) => (
-                                        <td key={c.header} className={cn('px-4 py-3', alignClass[c.align ?? 'left'], c.className)}>
-                                            {c.cell(row)}
-                                        </td>
-                                    ))}
-                                </tr>
+                <Table>
+                    <TableHeader className="bg-muted/50">
+                        <TableRow>
+                            {columns.map((c) => (
+                                <TableHead key={c.header} scope="col" className={cn('px-4', alignClass[c.align ?? 'left'])}>
+                                    {c.header}
+                                </TableHead>
                             ))}
-                        </tbody>
-                        {footer && <tfoot className="bg-slate-50 font-semibold">{footer}</tfoot>}
-                    </table>
-                </div>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {rows.map((row) => (
+                            <TableRow key={rowKey(row)}>
+                                {columns.map((c) => (
+                                    <TableCell key={c.header} className={cn('px-4', alignClass[c.align ?? 'left'], c.className)}>
+                                        {c.cell(row)}
+                                    </TableCell>
+                                ))}
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                    {footer && <TableFooter>{footer}</TableFooter>}
+                </Table>
             )}
             {after}
         </Card>

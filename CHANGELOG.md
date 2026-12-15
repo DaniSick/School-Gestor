@@ -4,6 +4,15 @@ All notable changes. Format based on [Keep a Changelog](https://keepachangelog.c
 
 ## [Unreleased]
 
+### Added
+- Design system on shadcn/ui and Radix: accessible selects, searchable account and company pickers, confirmation
+  dialogs and toasts.
+
+### Fixed
+- The chart of accounts shows balances on small screens.
+
+## [0.3.0] - 2026-12-15
+
 ### Changed
 - **Java owns accounting.** The reports service became `ledger-core` and took over companies, accounts, journal
   types, entries, balances and the accounting tables (Flyway). Laravel is now the web layer and calls it through ports.

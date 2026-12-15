@@ -7,10 +7,10 @@ import { routes } from '@/lib/routes';
 import type { Empresa, Paginated } from '@/types';
 
 const columns: Column<Empresa>[] = [
-    { header: 'Nombre', cell: (e) => <span className="font-medium text-slate-900">{e.nombre}</span> },
+    { header: 'Nombre', cell: (e) => <span className="font-medium text-foreground">{e.nombre}</span> },
     { header: 'RFC', cell: (e) => <span className="font-mono">{e.rfc}</span> },
     { header: 'Representante', cell: (e) => e.representanteLegal },
-    { header: 'Estatus', cell: (e) => <Badge tone={e.estatus ? 'success' : 'neutral'}>{e.estatus ? 'Activa' : 'Inactiva'}</Badge> },
+    { header: 'Estatus', cell: (e) => <Badge variant={e.estatus ? 'success' : 'secondary'}>{e.estatus ? 'Activa' : 'Inactiva'}</Badge> },
     {
         header: 'Acciones',
         align: 'right',

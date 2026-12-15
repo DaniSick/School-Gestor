@@ -24,7 +24,7 @@ export default function TiposPolizasIndex({ empresa, tipos }: { empresa: Empresa
                 rowKey={(t) => t.id}
                 empty="No hay tipos de póliza."
                 columns={[
-                    { header: 'Clave', cell: (t) => <Badge tone="info">{t.tipo}</Badge> },
+                    { header: 'Clave', cell: (t) => <Badge variant="info">{t.tipo}</Badge> },
                     { header: 'Descripción', cell: (t) => t.descripcion ?? '—' },
                     {
                         header: 'Acciones',

@@ -1,22 +1,84 @@
 @import 'tailwindcss';
+@import 'tw-animate-css';
 
 @source '../views';
 @source '../js';
 
-@theme {
+/* Light theme only; dark variants apply when an ancestor has .dark, not from the OS preference. */
+@custom-variant dark (&:is(.dark *));
+
+/* Design tokens. Components use these roles (bg-primary, text-muted-foreground…), never raw palette colors. */
+:root {
+    --radius: 0.625rem;
+    --background: oklch(0.985 0.002 247.8);
+    --foreground: oklch(0.21 0.034 264.7);
+    --card: oklch(1 0 0);
+    --card-foreground: var(--foreground);
+    --popover: oklch(1 0 0);
+    --popover-foreground: var(--foreground);
+    --primary: oklch(0.5 0.21 266);
+    --primary-foreground: oklch(0.985 0.002 247.8);
+    --secondary: oklch(0.955 0.008 255);
+    --secondary-foreground: oklch(0.279 0.041 260);
+    --muted: oklch(0.965 0.006 255);
+    --muted-foreground: oklch(0.5 0.035 257);
+    --accent: oklch(0.95 0.015 262);
+    --accent-foreground: oklch(0.279 0.041 260);
+    --destructive: oklch(0.55 0.22 27.3);
+    --success: oklch(0.48 0.12 160);
+    --warning: oklch(0.5 0.12 65);
+    --border: oklch(0.915 0.013 255.5);
+    --input: oklch(0.87 0.02 255);
+    --ring: oklch(0.62 0.18 264);
+    --sidebar: #0d1b2a;
+}
+
+@theme inline {
     --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
-    --color-brand-50: #eef4ff;
-    --color-brand-100: #dbe6fe;
-    --color-brand-500: #3b6cf6;
-    --color-brand-600: #2952e3;
-    --color-brand-700: #1f3fba;
-    --color-sidebar: #0d1b2a;
+    --radius-sm: calc(var(--radius) - 4px);
+    --radius-md: calc(var(--radius) - 2px);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) + 4px);
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-destructive: var(--destructive);
+    --color-success: var(--success);
+    --color-warning: var(--warning);
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+    --color-sidebar: var(--sidebar);
 }
 
 @layer base {
+    * {
+        @apply border-border outline-ring/50;
+    }
+
     html,
     body,
     #app {
         height: 100%;
+    }
+
+    body {
+        @apply bg-background text-foreground;
+    }
+
+    button:not(:disabled),
+    [role='button']:not(:disabled) {
+        cursor: pointer;
     }
 }

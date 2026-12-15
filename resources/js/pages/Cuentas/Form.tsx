@@ -1,7 +1,7 @@
 import { Head, useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
-import { Card, Input, Select } from '@/components/atoms';
-import { FormActions, FormField, PageHeader } from '@/components/molecules';
+import { Card, Input } from '@/components/atoms';
+import { Combobox, FormActions, FormField, OptionSelect, PageHeader } from '@/components/molecules';
 import { routes } from '@/lib/routes';
 import type { Cuenta, CuentaRef, EmpresaRef, TipoCuenta } from '@/types';
 
@@ -38,9 +38,9 @@ export default function CuentaFormPage({ empresa, cuenta, padres }: Props) {
                         <Input required className="font-mono" value={form.data.numero} onChange={(e) => form.setData('numero', e.target.value)} />
                     </FormField>
                     <FormField label="Tipo" error={form.errors.tipo} hint="Solo las cuentas de detalle reciben movimientos.">
-                        <Select
+                        <OptionSelect
                             value={form.data.tipo}
-                            onChange={(e) => form.setData('tipo', e.target.value as TipoCuenta)}
+                            onChange={(value) => form.setData('tipo', value as TipoCuenta)}
                             options={[
                                 { value: 'detalle', label: 'Detalle' },
                                 { value: 'acumulativa', label: 'Acumulativa' },
@@ -51,11 +51,12 @@ export default function CuentaFormPage({ empresa, cuenta, padres }: Props) {
                         <Input required value={form.data.nombre} onChange={(e) => form.setData('nombre', e.target.value)} />
                     </FormField>
                     <FormField label="Cuenta padre" error={form.errors.parent_id} className="sm:col-span-2">
-                        <Select
+                        <Combobox
                             value={form.data.parent_id}
-                            onChange={(e) => form.setData('parent_id', e.target.value)}
-                            placeholder="— Sin padre (cuenta de mayor) —"
-                            options={padres.map((p) => ({ value: p.id, label: `${p.numero} · ${p.nombre}` }))}
+                            onChange={(value) => form.setData('parent_id', value)}
+                            emptyOption="Sin padre (cuenta de mayor)"
+                            searchPlaceholder="Número o nombre…"
+                            options={padres.map((p) => ({ value: String(p.id), label: `${p.numero} · ${p.nombre}` }))}
                         />
                     </FormField>
                     <div className="sm:col-span-2">

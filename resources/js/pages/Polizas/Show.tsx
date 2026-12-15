@@ -15,26 +15,26 @@ export default function PolizaShow({ empresa, poliza }: { empresa: EmpresaRef; p
                 title={poliza.descripcion}
                 subtitle={`Póliza #${poliza.id} · ${empresa.nombre}`}
                 actions={
-                    <ButtonLink href={routes.polizas.edit(empresa.id, poliza.id)} variant="secondary">
+                    <ButtonLink href={routes.polizas.edit(empresa.id, poliza.id)} variant="outline">
                         <Pencil className="size-4" /> Editar
                     </ButtonLink>
                 }
             />
             <Card className="mb-6 grid grid-cols-2 gap-4 p-5 text-sm md:grid-cols-4">
                 <div>
-                    <p className="text-slate-500">Fecha</p>
+                    <p className="text-muted-foreground">Fecha</p>
                     <p className="font-medium">{formatDate(poliza.fecha)}</p>
                 </div>
                 <div>
-                    <p className="text-slate-500">Tipo</p>
-                    <Badge tone="info">{poliza.tipo.tipo}</Badge> {poliza.tipo.descripcion}
+                    <p className="text-muted-foreground">Tipo</p>
+                    <Badge variant="info">{poliza.tipo.tipo}</Badge> {poliza.tipo.descripcion}
                 </div>
                 <div>
-                    <p className="text-slate-500">Estado</p>
-                    <Badge tone={poliza.finalizado ? 'success' : 'warning'}>{poliza.finalizado ? 'Finalizada' : 'Borrador'}</Badge>
+                    <p className="text-muted-foreground">Estado</p>
+                    <Badge variant={poliza.finalizado ? 'success' : 'warning'}>{poliza.finalizado ? 'Finalizada' : 'Borrador'}</Badge>
                 </div>
                 <div>
-                    <p className="text-slate-500">Total</p>
+                    <p className="text-muted-foreground">Total</p>
                     <Money value={poliza.totalCargos} className="font-medium" />
                 </div>
             </Card>
