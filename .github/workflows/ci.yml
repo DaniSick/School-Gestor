@@ -68,7 +68,7 @@ jobs:
         with:
           php-version: '8.4'
           extensions: pdo_pgsql, pdo_mysql, gd, zip
-          coverage: none
+          coverage: ${{ matrix.db == 'pgsql' && 'pcov' || 'none' }}
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@v7
         with:
@@ -79,7 +79,12 @@ jobs:
       - run: cp .env.example .env && php artisan key:generate
       - name: Migrate and seed
         run: php artisan migrate:fresh --seed --force
-      - run: php artisan test
+      - name: Tests (with coverage gate)
+        if: matrix.db == 'pgsql'
+        run: php artisan test --coverage --min=80
+      - name: Tests
+        if: matrix.db != 'pgsql'
+        run: php artisan test
 
   frontend:
     name: Frontend build
