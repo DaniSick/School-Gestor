@@ -109,8 +109,7 @@ public class CuentaRepository {
     }
 
     private static CuentaView map(ResultSet rs, int row) throws SQLException {
-        long parentId = rs.getLong("parent_id");
-        return new CuentaView(rs.getLong("id"), rs.wasNull() ? null : parentId, rs.getString("numero"),
+        return new CuentaView(rs.getLong("id"), rs.getObject("parent_id", Long.class), rs.getString("numero"),
                 rs.getString("nombre"), rs.getString("tipo"),
                 Money.format(rs.getBigDecimal("cargo")), Money.format(rs.getBigDecimal("haber")));
     }

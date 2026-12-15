@@ -17,9 +17,12 @@ import io.swagger.v3.oas.models.responses.ApiResponse;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 import io.swagger.v3.oas.models.servers.Server;
+import io.swagger.v3.oas.models.tags.Tag;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -51,6 +54,7 @@ public class OpenApiConfig {
             ModelConverters.getInstance(true).read(ErrorResponse.class).forEach(api.getComponents()::addSchemas);
             api.getPaths().forEach((path, item) -> item.readOperationsMap()
                     .forEach((method, operation) -> complete(path, method, operation)));
+            api.setTags(api.getTags().stream().sorted(Comparator.comparing(Tag::getName)).toList());
             api.getComponents().getSchemas().forEach(OpenApiConfig::requireResponseProperties);
         };
     }
@@ -58,7 +62,7 @@ public class OpenApiConfig {
     private static void complete(String path, HttpMethod method, Operation operation) {
         operation.addParametersItem(new HeaderParameter().name(ActingUserFilter.HEADER).required(false)
                 .description("User on whose behalf the call is made; only used for the audit log")
-                .schema(new Schema<>().types(java.util.Set.of("integer")).format("int64")));
+                .schema(new Schema<>().types(Set.of("integer")).format("int64")));
 
         boolean takesInput = operation.getParameters().size() > 1 || operation.getRequestBody() != null;
         if (takesInput) {

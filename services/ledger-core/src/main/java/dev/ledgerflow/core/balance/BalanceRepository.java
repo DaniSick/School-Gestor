@@ -33,8 +33,7 @@ public class BalanceRepository {
         jdbc.sql("SELECT id, parent_id FROM cuentas WHERE empresa_id = :empresaId")
                 .param("empresaId", empresaId)
                 .query(rs -> {
-                    long parentId = rs.getLong("parent_id");
-                    parents.put(rs.getLong("id"), rs.wasNull() ? null : parentId);
+                    parents.put(rs.getLong("id"), rs.getObject("parent_id", Long.class));
                 });
         return new AccountHierarchy(parents);
     }

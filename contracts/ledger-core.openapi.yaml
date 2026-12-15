@@ -1,0 +1,2272 @@
+openapi: 3.1.0
+info:
+  description: "Accounting core of LedgerFlow. Amounts are strings with 2 decimals\
+    \ and dates are YYYY-MM-DD. Request fields are snake_case, named like the forms\
+    \ they come from, and validation errors use the same names; response fields are\
+    \ camelCase."
+  title: LedgerFlow ledger-core
+  version: v1
+servers:
+- description: Docker network
+  url: http://ledger-core:8080
+security:
+- serviceToken: []
+tags:
+- description: Denormalized account balances
+  name: Balances
+- description: Chart of accounts
+  name: Cuentas
+- description: Global counters
+  name: Dashboard
+- description: Companies
+  name: Empresas
+- description: Journal entries
+  name: Pólizas
+- description: "Reports over finalized journal entries, up to 366 days"
+  name: Reportes
+- description: Journal types
+  name: Tipos de póliza
+paths:
+  /api/v1/empresas:
+    get:
+      operationId: listEmpresas
+      parameters:
+      - in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 1
+      - in: query
+        name: size
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+      - description: User on whose behalf the call is made; only used for the audit
+          log
+        in: header
+        name: X-User-Id
+        required: false
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageResponseEmpresaView"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Invalid input
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Missing or wrong service token
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Unexpected error
+      summary: List companies ordered by nombre
+      tags:
+      - Empresas
+    post:
+      operationId: createEmpresa
+      parameters:
+      - description: User on whose behalf the call is made; only used for the audit
+          log
+        in: header
+        name: X-User-Id
+        required: false
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmpresaRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmpresaView"
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Invalid input
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Missing or wrong service token
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Refused by a business rule or a concurrent change
+        "415":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Body is not application/json
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Unexpected error
+      summary: Create a company with the default chart of accounts and journal types
+      tags:
+      - Empresas
+  /api/v1/empresas/options:
+    get:
+      operationId: listEmpresaOptions
+      parameters:
+      - description: User on whose behalf the call is made; only used for the audit
+          log
+        in: header
+        name: X-User-Id
+        required: false
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EmpresaOption"
+          description: OK
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Missing or wrong service token
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Unexpected error
+      summary: "Every company as id and nombre, ordered by nombre"
+      tags:
+      - Empresas
+  /api/v1/empresas/{empresaId}:
+    delete:
+      operationId: deleteEmpresa
+      parameters:
+      - in: path
+        name: empresaId
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - description: User on whose behalf the call is made; only used for the audit
+          log
+        in: header
+        name: X-User-Id
+        required: false
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "204":
+          description: No Content
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Invalid input
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Missing or wrong service token
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: "Not found, or owned by another company"
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Refused by a business rule or a concurrent change
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Unexpected error
+      summary: Delete a company and everything it owns
+      tags:
+      - Empresas
+    get:
+      operationId: getEmpresa
+      parameters:
+      - in: path
+        name: empresaId
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - description: User on whose behalf the call is made; only used for the audit
+          log
+        in: header
+        name: X-User-Id
+        required: false
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmpresaView"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Invalid input
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Missing or wrong service token
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: "Not found, or owned by another company"
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Unexpected error
+      summary: Get a company
+      tags:
+      - Empresas
+    put:
+      operationId: updateEmpresa
+      parameters:
+      - in: path
+        name: empresaId
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - description: User on whose behalf the call is made; only used for the audit
+          log
+        in: header
+        name: X-User-Id
+        required: false
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmpresaRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmpresaView"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Invalid input
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Missing or wrong service token
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: "Not found, or owned by another company"
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Refused by a business rule or a concurrent change
+        "415":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Body is not application/json
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Unexpected error
+      summary: Update a company
+      tags:
+      - Empresas
+  /api/v1/empresas/{empresaId}/balances/recalculate:
+    post:
+      operationId: recalculateBalances
+      parameters:
+      - in: path
+        name: empresaId
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - description: User on whose behalf the call is made; only used for the audit
+          log
+        in: header
+        name: X-User-Id
+        required: false
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "204":
+          description: No Content
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Invalid input
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Missing or wrong service token
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: "Not found, or owned by another company"
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Refused by a business rule or a concurrent change
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Unexpected error
+      summary: Rebuild every balance from the finalized journal entries
+      tags:
+      - Balances
+  /api/v1/empresas/{empresaId}/balanza:
+    get:
+      operationId: getBalanza
+      parameters:
+      - in: path
+        name: empresaId
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - in: query
+        name: desde
+        required: false
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: hasta
+        required: false
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: incluirSinMovimientos
+        required: false
+        schema:
+          type: boolean
+          default: false
+      - description: User on whose behalf the call is made; only used for the audit
+          log
+        in: header
+        name: X-User-Id
+        required: false
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BalanzaReport"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Invalid input
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Missing or wrong service token
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: "Not found, or owned by another company"
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Unexpected error
+      summary: Trial balance
+      tags:
+      - Reportes
+  /api/v1/empresas/{empresaId}/balanza.pdf:
+    get:
+      operationId: getBalanzaPdf
+      parameters:
+      - in: path
+        name: empresaId
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - in: query
+        name: desde
+        required: false
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: hasta
+        required: false
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: incluirSinMovimientos
+        required: false
+        schema:
+          type: boolean
+          default: false
+      - description: User on whose behalf the call is made; only used for the audit
+          log
+        in: header
+        name: X-User-Id
+        required: false
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Invalid input
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Missing or wrong service token
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: "Not found, or owned by another company"
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Unexpected error
+      summary: Trial balance as PDF
+      tags:
+      - Reportes
+  /api/v1/empresas/{empresaId}/cuentas:
+    get:
+      operationId: listCuentas
+      parameters:
+      - in: path
+        name: empresaId
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - description: User on whose behalf the call is made; only used for the audit
+          log
+        in: header
+        name: X-User-Id
+        required: false
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CuentaView"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Invalid input
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Missing or wrong service token
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: "Not found, or owned by another company"
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Unexpected error
+      summary: Whole chart of accounts as a flat list ordered by numero
+      tags:
+      - Cuentas
+    post:
+      operationId: createCuenta
+      parameters:
+      - in: path
+        name: empresaId
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - description: User on whose behalf the call is made; only used for the audit
+          log
+        in: header
+        name: X-User-Id
+        required: false
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CuentaRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CuentaView"
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Invalid input
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Missing or wrong service token
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: "Not found, or owned by another company"
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Refused by a business rule or a concurrent change
+        "415":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Body is not application/json
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Unexpected error
+      summary: Create an account
+      tags:
+      - Cuentas
+  /api/v1/empresas/{empresaId}/cuentas/options:
+    get:
+      operationId: listCuentaOptions
+      parameters:
+      - in: path
+        name: empresaId
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - description: Only accounts of this type
+        in: query
+        name: tipo
+        required: false
+        schema:
+          type: string
+          enum:
+          - acumulativa
+          - detalle
+      - description: Account to leave out
+        in: query
+        name: exclude
+        required: false
+        schema:
+          type: integer
+          format: int64
+      - description: User on whose behalf the call is made; only used for the audit
+          log
+        in: header
+        name: X-User-Id
+        required: false
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CuentaOption"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Invalid input
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Missing or wrong service token
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: "Not found, or owned by another company"
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Unexpected error
+      summary: "Accounts for a selector, ordered by numero"
+      tags:
+      - Cuentas
+  /api/v1/empresas/{empresaId}/cuentas/{cuentaId}:
+    delete:
+      description: 409 when the account or any of its sub-accounts has movements.
+      operationId: deleteCuenta
+      parameters:
+      - in: path
+        name: empresaId
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - in: path
+        name: cuentaId
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - description: User on whose behalf the call is made; only used for the audit
+          log
+        in: header
+        name: X-User-Id
+        required: false
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "204":
+          description: No Content
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Invalid input
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Missing or wrong service token
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: "Not found, or owned by another company"
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Refused by a business rule or a concurrent change
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Unexpected error
+      summary: Delete an account and its sub-accounts
+      tags:
+      - Cuentas
+    get:
+      operationId: getCuenta
+      parameters:
+      - in: path
+        name: empresaId
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - in: path
+        name: cuentaId
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - description: User on whose behalf the call is made; only used for the audit
+          log
+        in: header
+        name: X-User-Id
+        required: false
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CuentaView"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Invalid input
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Missing or wrong service token
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: "Not found, or owned by another company"
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Unexpected error
+      summary: Get an account
+      tags:
+      - Cuentas
+    put:
+      description: "409 when changing the type of an account with movements, or turning\
+        \ one with sub-accounts into detalle."
+      operationId: updateCuenta
+      parameters:
+      - in: path
+        name: empresaId
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - in: path
+        name: cuentaId
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - description: User on whose behalf the call is made; only used for the audit
+          log
+        in: header
+        name: X-User-Id
+        required: false
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CuentaRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CuentaView"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Invalid input
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Missing or wrong service token
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: "Not found, or owned by another company"
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Refused by a business rule or a concurrent change
+        "415":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Body is not application/json
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Unexpected error
+      summary: Update an account; changing its parent recalculates balances
+      tags:
+      - Cuentas
+  /api/v1/empresas/{empresaId}/diario:
+    get:
+      operationId: getDiario
+      parameters:
+      - in: path
+        name: empresaId
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - in: query
+        name: desde
+        required: false
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: hasta
+        required: false
+        schema:
+          type: string
+          format: date
+      - description: User on whose behalf the call is made; only used for the audit
+          log
+        in: header
+        name: X-User-Id
+        required: false
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DiarioReport"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Invalid input
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Missing or wrong service token
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: "Not found, or owned by another company"
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Unexpected error
+      summary: General journal
+      tags:
+      - Reportes
+  /api/v1/empresas/{empresaId}/diario.pdf:
+    get:
+      operationId: getDiarioPdf
+      parameters:
+      - in: path
+        name: empresaId
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - in: query
+        name: desde
+        required: false
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: hasta
+        required: false
+        schema:
+          type: string
+          format: date
+      - description: User on whose behalf the call is made; only used for the audit
+          log
+        in: header
+        name: X-User-Id
+        required: false
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Invalid input
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Missing or wrong service token
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: "Not found, or owned by another company"
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Unexpected error
+      summary: General journal as PDF
+      tags:
+      - Reportes
+  /api/v1/empresas/{empresaId}/polizas:
+    get:
+      operationId: listPolizas
+      parameters:
+      - in: path
+        name: empresaId
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 1
+      - in: query
+        name: size
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+      - description: User on whose behalf the call is made; only used for the audit
+          log
+        in: header
+        name: X-User-Id
+        required: false
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageResponsePolizaSummary"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Invalid input
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Missing or wrong service token
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: "Not found, or owned by another company"
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Unexpected error
+      summary: "List journal entries, newest fecha first, then newest id"
+      tags:
+      - Pólizas
+    post:
+      operationId: createPoliza
+      parameters:
+      - in: path
+        name: empresaId
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - description: User on whose behalf the call is made; only used for the audit
+          log
+        in: header
+        name: X-User-Id
+        required: false
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PolizaRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PolizaDetail"
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Invalid input
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Missing or wrong service token
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: "Not found, or owned by another company"
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Refused by a business rule or a concurrent change
+        "415":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Body is not application/json
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Unexpected error
+      summary: Post a journal entry and roll its amounts up to the balances
+      tags:
+      - Pólizas
+  /api/v1/empresas/{empresaId}/polizas/{polizaId}:
+    get:
+      operationId: getPoliza
+      parameters:
+      - in: path
+        name: empresaId
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - in: path
+        name: polizaId
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - description: User on whose behalf the call is made; only used for the audit
+          log
+        in: header
+        name: X-User-Id
+        required: false
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PolizaDetail"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Invalid input
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Missing or wrong service token
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: "Not found, or owned by another company"
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Unexpected error
+      summary: Get a journal entry with its lines
+      tags:
+      - Pólizas
+    put:
+      operationId: updatePoliza
+      parameters:
+      - in: path
+        name: empresaId
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - in: path
+        name: polizaId
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - description: User on whose behalf the call is made; only used for the audit
+          log
+        in: header
+        name: X-User-Id
+        required: false
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PolizaRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PolizaDetail"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Invalid input
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Missing or wrong service token
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: "Not found, or owned by another company"
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Refused by a business rule or a concurrent change
+        "415":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Body is not application/json
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Unexpected error
+      summary: "Replace a journal entry, reversing its previous effect on balances"
+      tags:
+      - Pólizas
+  /api/v1/empresas/{empresaId}/tipos-polizas:
+    get:
+      operationId: listTiposPoliza
+      parameters:
+      - in: path
+        name: empresaId
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - description: User on whose behalf the call is made; only used for the audit
+          log
+        in: header
+        name: X-User-Id
+        required: false
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TipoPolizaView"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Invalid input
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Missing or wrong service token
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: "Not found, or owned by another company"
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Unexpected error
+      summary: Journal types ordered by tipo
+      tags:
+      - Tipos de póliza
+    post:
+      operationId: createTipoPoliza
+      parameters:
+      - in: path
+        name: empresaId
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - description: User on whose behalf the call is made; only used for the audit
+          log
+        in: header
+        name: X-User-Id
+        required: false
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TipoPolizaRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TipoPolizaView"
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Invalid input
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Missing or wrong service token
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: "Not found, or owned by another company"
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Refused by a business rule or a concurrent change
+        "415":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Body is not application/json
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Unexpected error
+      summary: Create a journal type
+      tags:
+      - Tipos de póliza
+  /api/v1/empresas/{empresaId}/tipos-polizas/{tipoPolizaId}:
+    delete:
+      description: 409 while any journal entry uses it.
+      operationId: deleteTipoPoliza
+      parameters:
+      - in: path
+        name: empresaId
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - in: path
+        name: tipoPolizaId
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - description: User on whose behalf the call is made; only used for the audit
+          log
+        in: header
+        name: X-User-Id
+        required: false
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "204":
+          description: No Content
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Invalid input
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Missing or wrong service token
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: "Not found, or owned by another company"
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Refused by a business rule or a concurrent change
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Unexpected error
+      summary: Delete a journal type
+      tags:
+      - Tipos de póliza
+    get:
+      operationId: getTipoPoliza
+      parameters:
+      - in: path
+        name: empresaId
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - in: path
+        name: tipoPolizaId
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - description: User on whose behalf the call is made; only used for the audit
+          log
+        in: header
+        name: X-User-Id
+        required: false
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TipoPolizaView"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Invalid input
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Missing or wrong service token
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: "Not found, or owned by another company"
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Unexpected error
+      summary: Get a journal type
+      tags:
+      - Tipos de póliza
+    put:
+      operationId: updateTipoPoliza
+      parameters:
+      - in: path
+        name: empresaId
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - in: path
+        name: tipoPolizaId
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - description: User on whose behalf the call is made; only used for the audit
+          log
+        in: header
+        name: X-User-Id
+        required: false
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TipoPolizaRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TipoPolizaView"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Invalid input
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Missing or wrong service token
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: "Not found, or owned by another company"
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Refused by a business rule or a concurrent change
+        "415":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Body is not application/json
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Unexpected error
+      summary: Update a journal type
+      tags:
+      - Tipos de póliza
+  /api/v1/stats:
+    get:
+      operationId: getStats
+      parameters:
+      - description: User on whose behalf the call is made; only used for the audit
+          log
+        in: header
+        name: X-User-Id
+        required: false
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Stats"
+          description: OK
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Missing or wrong service token
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Unexpected error
+      summary: "Number of companies, accounts and journal entries"
+      tags:
+      - Dashboard
+components:
+  schemas:
+    BalanzaCuenta:
+      type: object
+      properties:
+        abonosPeriodo:
+          type: string
+        cargosPeriodo:
+          type: string
+        id:
+          type: integer
+          format: int64
+        nombre:
+          type: string
+        numero:
+          type: string
+        saldo:
+          type: string
+      required:
+      - abonosPeriodo
+      - cargosPeriodo
+      - id
+      - nombre
+      - numero
+      - saldo
+    BalanzaReport:
+      type: object
+      properties:
+        cuentas:
+          type: array
+          items:
+            $ref: "#/components/schemas/BalanzaCuenta"
+        desde:
+          type: string
+          format: date
+        empresa:
+          $ref: "#/components/schemas/ReportEmpresa"
+        hasta:
+          type: string
+          format: date
+        totales:
+          $ref: "#/components/schemas/BalanzaTotales"
+      required:
+      - cuentas
+      - desde
+      - empresa
+      - hasta
+      - totales
+    BalanzaTotales:
+      type: object
+      properties:
+        abonosPeriodo:
+          type: string
+        cargosPeriodo:
+          type: string
+        saldo:
+          type: string
+      required:
+      - abonosPeriodo
+      - cargosPeriodo
+      - saldo
+    CuentaOption:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        nombre:
+          type: string
+        numero:
+          type: string
+      required:
+      - id
+      - nombre
+      - numero
+    CuentaRequest:
+      type: object
+      properties:
+        nombre:
+          type: string
+          maxLength: 255
+        numero:
+          type: string
+          description: Unique within the company
+          maxLength: 30
+        parent_id:
+          type:
+          - integer
+          - "null"
+          format: int64
+          description: Summary account of the same company; null for a root account.
+            Unchanged when omitted on update.
+        tipo:
+          type: string
+          enum:
+          - acumulativa
+          - detalle
+      required:
+      - nombre
+      - numero
+      - tipo
+    CuentaView:
+      type: object
+      properties:
+        cargo:
+          type: string
+          description: Debits of the account and all its descendants
+          example: "1500.50"
+        haber:
+          type: string
+          description: Credits of the account and all its descendants
+          example: "1500.50"
+        id:
+          type: integer
+          format: int64
+        nombre:
+          type: string
+        numero:
+          type: string
+        parentId:
+          type:
+          - integer
+          - "null"
+          format: int64
+        tipo:
+          type: string
+          enum:
+          - acumulativa
+          - detalle
+      required:
+      - cargo
+      - haber
+      - id
+      - nombre
+      - numero
+      - parentId
+      - tipo
+    DiarioLinea:
+      type: object
+      properties:
+        abono:
+          type: string
+        cargo:
+          type: string
+        cuentaNombre:
+          type: string
+        cuentaNumero:
+          type: string
+        descripcion:
+          type:
+          - string
+          - "null"
+      required:
+      - abono
+      - cargo
+      - cuentaNombre
+      - cuentaNumero
+      - descripcion
+    DiarioPoliza:
+      type: object
+      properties:
+        descripcion:
+          type: string
+        fecha:
+          type: string
+          format: date
+        id:
+          type: integer
+          format: int64
+        lineas:
+          type: array
+          items:
+            $ref: "#/components/schemas/DiarioLinea"
+        tipo:
+          type: string
+        tipoDescripcion:
+          type:
+          - string
+          - "null"
+        totalAbonos:
+          type: string
+        totalCargos:
+          type: string
+      required:
+      - descripcion
+      - fecha
+      - id
+      - lineas
+      - tipo
+      - tipoDescripcion
+      - totalAbonos
+      - totalCargos
+    DiarioReport:
+      type: object
+      properties:
+        desde:
+          type: string
+          format: date
+        empresa:
+          $ref: "#/components/schemas/ReportEmpresa"
+        hasta:
+          type: string
+          format: date
+        polizas:
+          type: array
+          items:
+            $ref: "#/components/schemas/DiarioPoliza"
+        totales:
+          $ref: "#/components/schemas/DiarioTotales"
+      required:
+      - desde
+      - empresa
+      - hasta
+      - polizas
+      - totales
+    DiarioTotales:
+      type: object
+      properties:
+        abonos:
+          type: string
+        cargos:
+          type: string
+      required:
+      - abonos
+      - cargos
+    EmpresaOption:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        nombre:
+          type: string
+      required:
+      - id
+      - nombre
+    EmpresaRequest:
+      type: object
+      properties:
+        direccion:
+          type: string
+          maxLength: 255
+        email:
+          type: string
+          format: email
+          maxLength: 255
+        estatus:
+          type: boolean
+          description: "When omitted: true on create, unchanged on update"
+        fecha_creacion:
+          type: string
+          format: date
+        nombre:
+          type: string
+          description: Unique
+          maxLength: 255
+        razon_social:
+          type: string
+          maxLength: 255
+        representante_legal:
+          type: string
+          maxLength: 255
+        rfc:
+          type: string
+          description: "Mexican tax id, unique. Trimmed and converted to upper case."
+          example: ACM010101AB1
+        telefono:
+          type: string
+          maxLength: 30
+      required:
+      - direccion
+      - email
+      - fecha_creacion
+      - nombre
+      - razon_social
+      - representante_legal
+      - rfc
+      - telefono
+    EmpresaView:
+      type: object
+      properties:
+        direccion:
+          type: string
+        email:
+          type: string
+        estatus:
+          type: boolean
+        fechaCreacion:
+          type: string
+          format: date
+        id:
+          type: integer
+          format: int64
+        nombre:
+          type: string
+        razonSocial:
+          type: string
+        representanteLegal:
+          type: string
+        rfc:
+          type: string
+        telefono:
+          type: string
+      required:
+      - direccion
+      - email
+      - estatus
+      - fechaCreacion
+      - id
+      - nombre
+      - razonSocial
+      - representanteLegal
+      - rfc
+      - telefono
+    ErrorResponse:
+      type: object
+      description: Body of every error
+      properties:
+        error:
+          type: string
+          description: "Stable code: validation_failed, invalid_body, invalid_parameter,\
+            \ invalid_range, unauthorized, not_found, empresa_not_found, method_not_allowed,\
+            \ conflict, unsupported_media_type, internal_error"
+          example: validation_failed
+        fields:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+          description: "Only for validation_failed: messages by field, keyed by dot\
+            \ path such as lineas.0.cargo"
+        message:
+          type: string
+          description: "Message for the end user, in Spanish"
+      required:
+      - error
+      - message
+    PageResponseEmpresaView:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/EmpresaView"
+        lastPage:
+          type: integer
+          format: int64
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int64
+      required:
+      - data
+      - lastPage
+      - page
+      - size
+      - total
+    PageResponsePolizaSummary:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/PolizaSummary"
+        lastPage:
+          type: integer
+          format: int64
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int64
+      required:
+      - data
+      - lastPage
+      - page
+      - size
+      - total
+    PolizaDetail:
+      type: object
+      properties:
+        descripcion:
+          type: string
+        fecha:
+          type: string
+          format: date
+        finalizado:
+          type: boolean
+        id:
+          type: integer
+          format: int64
+        lineas:
+          type: array
+          items:
+            $ref: "#/components/schemas/PolizaLinea"
+        tipo:
+          $ref: "#/components/schemas/TipoPolizaView"
+        totalAbonos:
+          type: string
+          example: "1500.50"
+        totalCargos:
+          type: string
+          example: "1500.50"
+      required:
+      - descripcion
+      - fecha
+      - finalizado
+      - id
+      - lineas
+      - tipo
+      - totalAbonos
+      - totalCargos
+    PolizaLinea:
+      type: object
+      properties:
+        abono:
+          type: string
+          example: "0.00"
+        cargo:
+          type: string
+          example: "1500.50"
+        cuenta:
+          $ref: "#/components/schemas/CuentaOption"
+        descripcion:
+          type:
+          - string
+          - "null"
+        id:
+          type: integer
+          format: int64
+      required:
+      - abono
+      - cargo
+      - cuenta
+      - descripcion
+      - id
+    PolizaLineaRequest:
+      type: object
+      properties:
+        abono:
+          type: string
+          description: Amount with up to 2 decimals; a JSON number is accepted too
+          example: "0.00"
+        cargo:
+          type: string
+          description: Amount with up to 2 decimals; a JSON number is accepted too
+          example: "1500.50"
+        cuenta_id:
+          type: integer
+          format: int64
+          description: Detail account of the same company
+        descripcion:
+          type:
+          - string
+          - "null"
+          maxLength: 500
+      required:
+      - abono
+      - cargo
+      - cuenta_id
+    PolizaRequest:
+      type: object
+      properties:
+        descripcion:
+          type: string
+          maxLength: 255
+        fecha:
+          type: string
+          format: date
+        lineas:
+          type: array
+          description: Each line has exactly one amount above zero; total cargo equals
+            total abono
+          items:
+            $ref: "#/components/schemas/PolizaLineaRequest"
+          maxItems: 500
+          minItems: 2
+        tipo_poliza_id:
+          type: integer
+          format: int64
+          description: Journal type of the same company
+      required:
+      - descripcion
+      - fecha
+      - lineas
+      - tipo_poliza_id
+    PolizaSummary:
+      type: object
+      properties:
+        descripcion:
+          type: string
+        fecha:
+          type: string
+          format: date
+        finalizado:
+          type: boolean
+        id:
+          type: integer
+          format: int64
+        tipo:
+          $ref: "#/components/schemas/TipoPolizaView"
+        totalAbonos:
+          type: string
+          example: "1500.50"
+        totalCargos:
+          type: string
+          example: "1500.50"
+      required:
+      - descripcion
+      - fecha
+      - finalizado
+      - id
+      - tipo
+      - totalAbonos
+      - totalCargos
+    ReportEmpresa:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        nombre:
+          type: string
+        rfc:
+          type: string
+      required:
+      - id
+      - nombre
+      - rfc
+    Stats:
+      type: object
+      properties:
+        cuentas:
+          type: integer
+          format: int64
+        empresas:
+          type: integer
+          format: int64
+        polizas:
+          type: integer
+          format: int64
+      required:
+      - cuentas
+      - empresas
+      - polizas
+    TipoPolizaRequest:
+      type: object
+      properties:
+        descripcion:
+          type:
+          - string
+          - "null"
+          description: Unchanged when omitted on update
+          maxLength: 255
+        tipo:
+          type: string
+          description: Unique within the company
+          example: Dr
+          maxLength: 20
+      required:
+      - tipo
+    TipoPolizaView:
+      type: object
+      properties:
+        descripcion:
+          type:
+          - string
+          - "null"
+        id:
+          type: integer
+          format: int64
+        tipo:
+          type: string
+      required:
+      - descripcion
+      - id
+      - tipo
+  securitySchemes:
+    serviceToken:
+      in: header
+      name: X-Service-Token
+      type: apiKey
