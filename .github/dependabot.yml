@@ -22,3 +22,24 @@ updates:
     directory: /
     target-branch: demo
     schedule: { interval: monthly }
+    ignore:
+      # Database majors change the on-disk format and need a planned upgrade.
+      - dependency-name: postgres
+        update-types: [version-update:semver-major]
+      - dependency-name: mysql
+        update-types: [version-update:semver-major]
+  - package-ecosystem: maven
+    directory: /services/reports
+    target-branch: demo
+    schedule: { interval: weekly }
+    groups:
+      maven-minor:
+        update-types: [minor, patch]
+  - package-ecosystem: docker
+    directory: /services/reports
+    target-branch: demo
+    schedule: { interval: monthly }
+  - package-ecosystem: docker
+    directory: /docker/app
+    target-branch: demo
+    schedule: { interval: monthly }

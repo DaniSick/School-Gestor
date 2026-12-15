@@ -9,7 +9,7 @@ const STORAGE_KEY = 'ledgerflow.empresa';
  */
 export function useEmpresaActiva(): { activa: EmpresaRef | null; empresas: EmpresaRef[]; recordar: (id: number) => void } {
     const { url, props } = usePage<SharedProps>();
-    const empresas = props.empresas ?? [];
+    const empresas = props.empresasDisponibles ?? [];
 
     const fromUrl = Number(url.match(/^\/empresas\/(\d+)/)?.[1]);
     const stored = typeof window !== 'undefined' ? Number(window.localStorage.getItem(STORAGE_KEY)) : NaN;

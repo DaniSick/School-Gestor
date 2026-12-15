@@ -7,7 +7,7 @@ Multi-company **double-entry accounting system**: chart of accounts, balanced jo
 balance and general journal (screen + PDF).
 
 **Stack:** Laravel 13 · React 19 + TypeScript (Inertia.js) · Tailwind CSS 4 · Spring Boot reports
-service · PostgreSQL / MySQL · Docker · GitHub Actions.
+service · PostgreSQL / MySQL · Docker (Compose / Swarm) · GitHub Actions.
 
 ## Highlights
 
@@ -21,23 +21,26 @@ service · PostgreSQL / MySQL · Docker · GitHub Actions.
 
 ## Quick start
 
+Run the whole packaged stack (web app, queue, scheduler, reports service, PostgreSQL, Redis):
+
 ```bash
 cp .env.example .env
-composer install
-./vendor/bin/sail up -d
-./vendor/bin/sail artisan key:generate
-./vendor/bin/sail artisan migrate --seed
-pnpm install && pnpm build
+# set APP_KEY (base64:…), DB_PASSWORD and REPORTS_SERVICE_TOKEN
+docker compose up -d --build
+docker compose exec app php artisan db:seed
 ```
 
-Then open http://localhost (`admin@example.com` / `password`, local seed only).
+Open http://localhost:8080 (`admin@example.com` / `password`, demo seed only).
+MySQL instead of PostgreSQL: `docker compose -f compose.yaml -f compose.mysql.yaml up -d`.
+Docker Swarm, secrets and development with Sail: see [Deployment](docs/Deployment.md) and [Development](docs/Development.md).
 
 ## Documentation
 
 Full technical documentation lives in [`docs/`](docs/Home.md) and is published to the
 [project wiki](https://github.com/DaniSick/ledgerflow/wiki):
 [Architecture](docs/Architecture.md) · [Domain model](docs/Domain-Model.md) ·
-[Backend](docs/Backend.md) · [Frontend](docs/Frontend.md) · [Development](docs/Development.md) ·
+[Backend](docs/Backend.md) · [Frontend](docs/Frontend.md) · [Reports service](docs/Reports-Service.md) ·
+[Development](docs/Development.md) · [Deployment](docs/Deployment.md) ·
 [CI/CD](docs/CI-CD.md) · [Security](docs/Security.md) · [ADRs](docs/adr/README.md)
 
 ## License
