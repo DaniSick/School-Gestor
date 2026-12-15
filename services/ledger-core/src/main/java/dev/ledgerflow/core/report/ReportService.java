@@ -1,5 +1,6 @@
 package dev.ledgerflow.core.report;
 
+import dev.ledgerflow.core.support.Money;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

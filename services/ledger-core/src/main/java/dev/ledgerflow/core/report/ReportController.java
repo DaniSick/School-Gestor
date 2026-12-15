@@ -1,6 +1,11 @@
 package dev.ledgerflow.core.report;
 
 import dev.ledgerflow.core.pdf.PdfRenderer;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.time.LocalDate;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ContentDisposition;
@@ -15,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1/empresas/{empresaId}")
+@Tag(name = "Reportes", description = "Reports over finalized journal entries, up to 366 days")
 public class ReportController {
 
     private final ReportService service;
@@ -26,6 +32,7 @@ public class ReportController {
     }
 
     @GetMapping(value = "/balanza", produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(operationId = "getBalanza", summary = "Trial balance")
     public BalanzaReport balanza(@PathVariable long empresaId,
                                  @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
                                  @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta,
@@ -34,6 +41,9 @@ public class ReportController {
     }
 
     @GetMapping("/balanza.pdf")
+    @Operation(operationId = "getBalanzaPdf", summary = "Trial balance as PDF")
+    @ApiResponse(responseCode = "200", content = @Content(mediaType = MediaType.APPLICATION_PDF_VALUE,
+            schema = @Schema(type = "string", format = "binary")))
     public ResponseEntity<byte[]> balanzaPdf(@PathVariable long empresaId,
                                              @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
                                              @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta,
@@ -44,6 +54,7 @@ public class ReportController {
     }
 
     @GetMapping(value = "/diario", produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(operationId = "getDiario", summary = "General journal")
     public DiarioReport diario(@PathVariable long empresaId,
                                @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
                                @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta) {
@@ -51,6 +62,9 @@ public class ReportController {
     }
 
     @GetMapping("/diario.pdf")
+    @Operation(operationId = "getDiarioPdf", summary = "General journal as PDF")
+    @ApiResponse(responseCode = "200", content = @Content(mediaType = MediaType.APPLICATION_PDF_VALUE,
+            schema = @Schema(type = "string", format = "binary")))
     public ResponseEntity<byte[]> diarioPdf(@PathVariable long empresaId,
                                             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
                                             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta) {

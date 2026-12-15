@@ -10,6 +10,18 @@ spring:
       enabled: false
   jackson:
     default-property-inclusion: always
+    deserialization:
+      # Money must never go through a binary floating point number.
+      use-big-decimal-for-floats: true
+  flyway:
+    locations: classpath:dev/ledgerflow/core/migration
+    table: ledger_schema_history
+    # The schema is shared with Laravel, so it is usually not empty on the first run: baseline at 0, then apply V1+.
+    baseline-on-migrate: true
+    baseline-version: 0
+    # Wait for the database instead of failing on the first attempt.
+    connect-retries: 10
+    connect-retries-interval: 5s
 
 server:
   port: 8080
@@ -35,6 +47,18 @@ management:
       show-details: never
       probes:
         enabled: true
+
+springdoc:
+  # Below /api so the service token filter also protects the specification.
+  api-docs:
+    path: /api/openapi
+    version: openapi_3_1
+  writer-with-order-by-keys: true
+  override-with-generic-response: false
+
+logging:
+  pattern:
+    level: "%5p [user=%X{userId:--}]"
 
 ledger-core:
   service-token: ${LEDGER_CORE_TOKEN:}

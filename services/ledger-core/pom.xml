@@ -20,6 +20,13 @@
     <properties>
         <java.version>25</java.version>
         <openpdf.version>4.0.1</openpdf.version>
+        <springdoc.version>3.3.0</springdoc.version>
+        <jacoco.version>0.8.16</jacoco.version>
+        <!-- Heap of each forked test JVM; only one runs at a time. -->
+        <test.jvm.heap>-Xmx512m</test.jvm.heap>
+        <!-- The integration suite (*IT) runs once per engine; skip one while iterating. -->
+        <skip.it.postgresql>false</skip.it.postgresql>
+        <skip.it.mysql>false</skip.it.mysql>
     </properties>
 
     <dependencies>
@@ -38,6 +45,23 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-flyway</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-database-postgresql</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-mysql</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-api</artifactId>
+            <version>${springdoc.version}</version>
         </dependency>
         <dependency>
             <groupId>com.github.librepdf</groupId>
@@ -67,8 +91,13 @@
             <scope>test</scope>
         </dependency>
         <dependency>
-            <groupId>com.h2database</groupId>
-            <artifactId>h2</artifactId>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-postgresql</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-mysql</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>
@@ -78,6 +107,96 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <argLine>@{argLine} ${test.jvm.heap}</argLine>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-failsafe-plugin</artifactId>
+                <configuration>
+                    <argLine>@{argLine} ${test.jvm.heap}</argLine>
+                </configuration>
+                <executions>
+                    <!-- "default" is the execution id inherited from spring-boot-starter-parent. -->
+                    <execution>
+                        <id>default</id>
+                        <configuration>
+                            <skipITs>${skip.it.postgresql}</skipITs>
+                            <systemPropertyVariables>
+                                <test.database>postgresql</test.database>
+                            </systemPropertyVariables>
+                            <reportsDirectory>${project.build.directory}/failsafe-reports/postgresql</reportsDirectory>
+                            <summaryFile>${project.build.directory}/failsafe-reports/postgresql/summary.xml</summaryFile>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>mysql</id>
+                        <goals>
+                            <goal>integration-test</goal>
+                            <goal>verify</goal>
+                        </goals>
+                        <configuration>
+                            <skipITs>${skip.it.mysql}</skipITs>
+                            <systemPropertyVariables>
+                                <test.database>mysql</test.database>
+                            </systemPropertyVariables>
+                            <reportsDirectory>${project.build.directory}/failsafe-reports/mysql</reportsDirectory>
+                            <summaryFile>${project.build.directory}/failsafe-reports/mysql/summary.xml</summaryFile>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- Declared after failsafe so report/check see the data of every suite (one shared exec file). -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>${jacoco.version}</version>
+                <configuration>
+                    <excludes>
+                        <exclude>dev/ledgerflow/core/LedgerCoreApplication.class</exclude>
+                    </excludes>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>prepare-agent</id>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>report</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>check</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                        <configuration>
+                            <rules>
+                                <rule>
+                                    <element>BUNDLE</element>
+                                    <limits>
+                                        <limit>
+                                            <counter>LINE</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>0.80</minimum>
+                                        </limit>
+                                    </limits>
+                                </rule>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>

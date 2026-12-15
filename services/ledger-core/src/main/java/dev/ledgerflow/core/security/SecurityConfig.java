@@ -17,4 +17,12 @@ public class SecurityConfig {
         registration.setOrder(Ordered.HIGHEST_PRECEDENCE + 10);
         return registration;
     }
+
+    @Bean
+    public FilterRegistrationBean<ActingUserFilter> actingUserFilter() {
+        FilterRegistrationBean<ActingUserFilter> registration = new FilterRegistrationBean<>(new ActingUserFilter());
+        registration.addUrlPatterns("/api/*");
+        registration.setOrder(Ordered.HIGHEST_PRECEDENCE + 20);
+        return registration;
+    }
 }

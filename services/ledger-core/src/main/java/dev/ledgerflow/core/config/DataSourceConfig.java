@@ -8,7 +8,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
 
 /**
- * Builds the (read-only) connection pool from Laravel's DB_* variables. Active whenever DB_CONNECTION is set;
+ * Builds the connection pool from Laravel's DB_* variables. Active whenever DB_CONNECTION is set;
  * otherwise Spring Boot's regular {@code spring.datasource.*} auto-configuration applies (used by tests).
  */
 @Configuration(proxyBeanMethods = false)
@@ -24,12 +24,13 @@ public class DataSourceConfig {
         ds.setDriverClassName(settings.driverClassName());
         ds.setUsername(settings.username());
         ds.setPassword(settings.password());
-        ds.setReadOnly(true);
         ds.setAutoCommit(true);
-        ds.setMaximumPoolSize(env.getProperty("LEDGER_CORE_DB_POOL_SIZE", Integer.class, 5));
+        ds.setMaximumPoolSize(env.getProperty("LEDGER_CORE_DB_POOL_SIZE", Integer.class, 10));
         ds.setConnectionTimeout(10_000);
-        // Do not fail startup when the database is not reachable yet; health reports it instead.
+        // Flyway is the first user of the pool and retries until the database is reachable (spring.flyway.connect-retries).
         ds.setInitializationFailTimeout(-1);
+        // Send JDBC batches (journal lines, balances) in few round trips.
+        ds.addDataSourceProperty(settings.connection().equals("pgsql") ? "reWriteBatchedInserts" : "rewriteBatchedStatements", "true");
         return ds;
     }
 }
