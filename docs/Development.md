@@ -2,7 +2,7 @@
 
 ## Requirements
 
-Docker (with Compose), PHP 8.4 + Composer and Node 22 + pnpm (only needed for running tools on the host).
+Docker (with Compose), PHP 8.4 + Composer and Node 26 + pnpm (only needed for running tools on the host).
 
 ## First run (Laravel Sail)
 
@@ -52,6 +52,20 @@ pnpm typecheck                # TypeScript
 cd services/reports && docker run --rm -v "$PWD":/app -v ledgerflow-reports-m2:/root/.m2 -w /app \
   maven:3-eclipse-temurin-25 ./mvnw -B verify
 ```
+
+### End-to-end tests (Playwright)
+
+`e2e/` drives a real browser through the full stack (React → Laravel → Java → database): sign-in and
+registration, company creation, posting entries, rejected entries, deletion guards, reports and PDF
+download, plus navigation at desktop and mobile widths. The database must be seeded.
+
+```bash
+pnpm exec playwright install chromium                # once
+E2E_BASE_URL=http://localhost pnpm e2e               # against Sail
+E2E_BASE_URL=http://localhost:8080 pnpm e2e          # against the packaged stack
+```
+
+The tests create their own companies and users and do not remove them: do not point them at real data.
 
 The feature tests cover authentication (rate limiting, session fixation, role escalation), company
 isolation, account rules, double-entry validation, balance roll-up/reversal and the reports client.
