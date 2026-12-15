@@ -19,9 +19,10 @@ RUN composer dump-autoload --no-dev --optimize --classmap-authoritative --no-scr
 ############################
 FROM node:26-alpine AS assets
 WORKDIR /app
-RUN corepack enable
 COPY package.json pnpm-lock.yaml ./
-RUN pnpm install --frozen-lockfile
+# Node no longer bundles corepack: install the exact pnpm version pinned in package.json.
+RUN npm install -g "$(node -p "require('./package.json').packageManager.split('+')[0]")" \
+    && pnpm install --frozen-lockfile
 COPY vite.config.ts tsconfig.json ./
 COPY resources ./resources
 RUN pnpm build
