@@ -2,70 +2,91 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\PolizaRequest;
-use App\Models\ContenedorPoliza;
-use App\Models\Empresa;
-use App\Services\PolizaService;
+use App\Ledger\Contracts\Accounts;
+use App\Ledger\Contracts\Companies;
+use App\Ledger\Contracts\EntryTypes;
+use App\Ledger\Contracts\JournalEntries;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class PolizaController extends Controller
 {
-    public function __construct(private readonly PolizaService $polizas) {}
+    private const FIELDS = ['tipo_poliza_id', 'descripcion', 'fecha'];
 
-    public function index(Empresa $empresa): Response
+    private const LINE_FIELDS = ['cuenta_id', 'descripcion', 'cargo', 'abono'];
+
+    public function __construct(
+        private readonly JournalEntries $entries,
+        private readonly Companies $companies,
+        private readonly EntryTypes $types,
+        private readonly Accounts $accounts,
+    ) {}
+
+    public function index(Request $request, int $empresa): Response
     {
         return Inertia::render('Polizas/Index', [
-            'empresa' => $empresa->only(['id', 'nombre']),
-            'polizas' => $empresa->polizas()
-                ->with('tipoPoliza:id,tipo,descripcion')
-                ->latest('fecha')->latest('id')
-                ->paginate(25),
+            'empresa' => $this->companies->find($empresa),
+            'polizas' => $this->entries->page($empresa, max(1, $request->integer('page', 1))),
         ]);
     }
 
-    public function create(Empresa $empresa): Response
+    public function create(int $empresa): Response
     {
         return Inertia::render('Polizas/Form', $this->formProps($empresa));
     }
 
-    public function store(PolizaRequest $request, Empresa $empresa): RedirectResponse
+    public function store(Request $request, int $empresa): RedirectResponse
     {
-        $this->polizas->create($empresa, $request->validated());
+        $this->entries->create($empresa, $this->payload($request));
 
         return redirect()->route('empresas.polizas.index', $empresa)->with('success', 'Póliza registrada con éxito.');
     }
 
-    public function show(Empresa $empresa, ContenedorPoliza $poliza): Response
+    public function show(int $empresa, int $poliza): Response
     {
         return Inertia::render('Polizas/Show', [
-            'empresa' => $empresa->only(['id', 'nombre']),
-            'poliza' => $poliza->load(['tipoPoliza:id,tipo,descripcion', 'lineasPolizas.cuenta:id,numero,nombre']),
+            'empresa' => $this->companies->find($empresa),
+            'poliza' => $this->entries->find($empresa, $poliza),
         ]);
     }
 
-    public function edit(Empresa $empresa, ContenedorPoliza $poliza): Response
+    public function edit(int $empresa, int $poliza): Response
     {
         return Inertia::render('Polizas/Form', [
             ...$this->formProps($empresa),
-            'poliza' => $poliza->load('lineasPolizas:id,contenedor_poliza_id,cuenta_id,descripcion,cargo,abono'),
+            'poliza' => $this->entries->find($empresa, $poliza),
         ]);
     }
 
-    public function update(PolizaRequest $request, Empresa $empresa, ContenedorPoliza $poliza): RedirectResponse
+    public function update(Request $request, int $empresa, int $poliza): RedirectResponse
     {
-        $this->polizas->update($poliza, $request->validated());
+        $this->entries->update($empresa, $poliza, $this->payload($request));
 
         return redirect()->route('empresas.polizas.index', $empresa)->with('success', 'Póliza actualizada con éxito.');
     }
 
-    private function formProps(Empresa $empresa): array
+    /** Forwards only known fields; the accounting core validates them. */
+    private function payload(Request $request): array
+    {
+        $lines = $request->input('lineas');
+
+        return [
+            ...$request->only(self::FIELDS),
+            'lineas' => is_array($lines)
+                ? array_map(fn ($line) => is_array($line) ? Arr::only($line, self::LINE_FIELDS) : $line, array_values($lines))
+                : $lines,
+        ];
+    }
+
+    private function formProps(int $empresa): array
     {
         return [
-            'empresa' => $empresa->only(['id', 'nombre']),
-            'tipos' => $empresa->tipoPolizas()->orderBy('tipo')->get(['id', 'tipo', 'descripcion']),
-            'cuentas' => $empresa->cuentas()->where('tipo', 'detalle')->orderBy('numero')->get(['id', 'numero', 'nombre']),
+            'empresa' => $this->companies->find($empresa),
+            'tipos' => $this->types->all($empresa),
+            'cuentas' => $this->accounts->options($empresa, 'detalle'),
             // Server date in the app timezone, so the default is not shifted by the browser's UTC offset.
             'hoy' => now()->toDateString(),
         ];

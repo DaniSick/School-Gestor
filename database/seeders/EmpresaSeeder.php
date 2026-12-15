@@ -2,15 +2,13 @@
 
 namespace Database\Seeders;
 
-use App\Models\Empresa;
+use App\Ledger\Contracts\Companies;
 use Illuminate\Database\Seeder;
 
 class EmpresaSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
-    public function run(): void
+    /** Demo companies, created through the accounting core (it adds their accounts and entry types). */
+    public function run(Companies $companies): void
     {
         $empresas = [
             [
@@ -37,9 +35,12 @@ class EmpresaSeeder extends Seeder
             ],
         ];
 
-        foreach ($empresas as $empresaData) {
-            $empresa = Empresa::create($empresaData);
-            $empresa->cargarCuentasPredeterminadas();
+        $existing = array_column($companies->options(), 'nombre');
+
+        foreach ($empresas as $empresa) {
+            if (! in_array($empresa['nombre'], $existing, true)) {
+                $companies->create($empresa);
+            }
         }
     }
 }

@@ -16,7 +16,7 @@ function buildTree(cuentas: Cuenta[]): Node[] {
     const byId = new Map<number, Node>(cuentas.map((c) => [c.id, { ...c, children: [] }]));
     const roots: Node[] = [];
     byId.forEach((node) => {
-        const parent = node.parent_id ? byId.get(node.parent_id) : undefined;
+        const parent = node.parentId ? byId.get(node.parentId) : undefined;
         (parent ? parent.children : roots).push(node);
     });
     return roots;

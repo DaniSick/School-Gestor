@@ -2,58 +2,57 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\TipoPolizaRequest;
-use App\Models\Empresa;
-use App\Models\TipoPoliza;
+use App\Ledger\Contracts\Companies;
+use App\Ledger\Contracts\EntryTypes;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class TipoPolizaController extends Controller
 {
-    public function index(Empresa $empresa): Response
+    private const FIELDS = ['tipo', 'descripcion'];
+
+    public function __construct(private readonly EntryTypes $types, private readonly Companies $companies) {}
+
+    public function index(int $empresa): Response
     {
         return Inertia::render('TiposPolizas/Index', [
-            'empresa' => $empresa->only(['id', 'nombre']),
-            'tipos' => $empresa->tipoPolizas()->orderBy('tipo')->get(['id', 'tipo', 'descripcion']),
+            'empresa' => $this->companies->find($empresa),
+            'tipos' => $this->types->all($empresa),
         ]);
     }
 
-    public function create(Empresa $empresa): Response
+    public function create(int $empresa): Response
     {
-        return Inertia::render('TiposPolizas/Form', ['empresa' => $empresa->only(['id', 'nombre'])]);
+        return Inertia::render('TiposPolizas/Form', ['empresa' => $this->companies->find($empresa)]);
     }
 
-    public function store(TipoPolizaRequest $request, Empresa $empresa): RedirectResponse
+    public function store(Request $request, int $empresa): RedirectResponse
     {
-        $empresa->tipoPolizas()->create($request->validated());
+        $this->types->create($empresa, $request->only(self::FIELDS));
 
         return redirect()->route('empresas.tipos-polizas.index', $empresa)->with('success', 'Tipo de póliza creado con éxito.');
     }
 
-    public function edit(Empresa $empresa, TipoPoliza $tipoPoliza): Response
+    public function edit(int $empresa, int $tipoPoliza): Response
     {
         return Inertia::render('TiposPolizas/Form', [
-            'empresa' => $empresa->only(['id', 'nombre']),
-            'tipo' => $tipoPoliza->only(['id', 'tipo', 'descripcion']),
+            'empresa' => $this->companies->find($empresa),
+            'tipo' => $this->types->find($empresa, $tipoPoliza),
         ]);
     }
 
-    public function update(TipoPolizaRequest $request, Empresa $empresa, TipoPoliza $tipoPoliza): RedirectResponse
+    public function update(Request $request, int $empresa, int $tipoPoliza): RedirectResponse
     {
-        $tipoPoliza->update($request->validated());
+        $this->types->update($empresa, $tipoPoliza, $request->only(self::FIELDS));
 
         return redirect()->route('empresas.tipos-polizas.index', $empresa)->with('success', 'Tipo de póliza actualizado con éxito.');
     }
 
-    public function destroy(Empresa $empresa, TipoPoliza $tipoPoliza): RedirectResponse
+    public function destroy(int $empresa, int $tipoPoliza): RedirectResponse
     {
-        // The FK cascades to journal entries; never delete a type that is in use.
-        if ($empresa->polizas()->where('tipo_poliza_id', $tipoPoliza->id)->exists()) {
-            return back()->with('error', 'No se puede eliminar: hay pólizas de este tipo.');
-        }
-
-        $tipoPoliza->delete();
+        $this->types->delete($empresa, $tipoPoliza);
 
         return redirect()->route('empresas.tipos-polizas.index', $empresa)->with('success', 'Tipo de póliza eliminado con éxito.');
     }

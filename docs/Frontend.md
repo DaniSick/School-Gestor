@@ -18,7 +18,7 @@ resources/js/
 ├── pages/                  One file per Inertia page (= controller render name)
 ├── hooks/                  useEmpresaActiva (active company resolution)
 ├── lib/                    routes.ts (URL builders), format.ts (money/dates), cn.ts
-└── types/                  Domain and shared-prop types
+└── types/                  Accounting data (as the Java API returns it) and shared props
 ```
 
 Rules:

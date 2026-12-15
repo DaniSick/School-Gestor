@@ -4,6 +4,24 @@ All notable changes. Format based on [Keep a Changelog](https://keepachangelog.c
 
 ## [Unreleased]
 
+### Changed
+- **Java owns accounting.** The reports service became `ledger-core` and took over companies, accounts, journal
+  types, entries, balances and the accounting tables (Flyway). Laravel is now the web layer and calls it through ports.
+- `REPORTS_SERVICE_*` variables are now `LEDGER_CORE_*`. See the upgrade steps in `docs/Deployment.md`.
+- Node 26, PHPUnit 13, PHP 8.4 minimum, Maven 3.10.
+
+### Removed
+- Accounting models, services, validation and migrations from Laravel, and the `polizas:add-predefined` command.
+
+### Added
+- OpenAPI contract tested from both Java and Laravel; hexagonal architecture enforced with ArchUnit.
+- Integration tests on real PostgreSQL and MySQL. Outage screen for when the accounting core is unavailable.
+
+### Fixed
+- A write whose answer is lost no longer suggests trying again, which could post an entry twice.
+
+## [0.2.0] - 2026-12-15
+
 ### Added
 - Spring Boot 4.2 / Java 25 reports service (`services/reports`): trial balance and general journal as JSON and PDF, 22 tests.
 - Reporting indexes migration (PostgreSQL does not index foreign keys automatically).

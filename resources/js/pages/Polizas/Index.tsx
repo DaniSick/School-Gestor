@@ -23,10 +23,10 @@ export default function PolizasIndex({ empresa, polizas }: { empresa: EmpresaRef
                 rowKey={(p) => p.id}
                 empty="No hay pólizas registradas."
                 emptyAction={nueva}
-                after={<Pagination page={polizas} />}
+                after={<Pagination result={polizas} />}
                 columns={[
                     { header: 'Fecha', cell: (p) => formatDate(p.fecha) },
-                    { header: 'Tipo', cell: (p) => <Badge tone="info">{p.tipo_poliza?.tipo}</Badge> },
+                    { header: 'Tipo', cell: (p) => <Badge tone="info">{p.tipo.tipo}</Badge> },
                     {
                         header: 'Descripción',
                         cell: (p) => (
@@ -35,8 +35,8 @@ export default function PolizasIndex({ empresa, polizas }: { empresa: EmpresaRef
                             </Link>
                         ),
                     },
-                    { header: 'Cargos', align: 'right', cell: (p) => <Money value={p.total_cargos} /> },
-                    { header: 'Abonos', align: 'right', cell: (p) => <Money value={p.total_abonos} /> },
+                    { header: 'Cargos', align: 'right', cell: (p) => <Money value={p.totalCargos} /> },
+                    { header: 'Abonos', align: 'right', cell: (p) => <Money value={p.totalAbonos} /> },
                     {
                         header: 'Acciones',
                         align: 'right',

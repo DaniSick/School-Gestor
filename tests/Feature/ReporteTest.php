@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Empresa;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -10,84 +9,48 @@ use Tests\TestCase;
 
 class ReporteTest extends TestCase
 {
-    private Empresa $empresa;
+    private const PERIOD = ['desde' => '2026-01-01', 'hasta' => '2026-01-31'];
+
+    private array $header = ['empresa' => ['id' => 1, 'nombre' => 'Acme', 'rfc' => 'ACM010101AB1'], 'desde' => '2026-01-01', 'hasta' => '2026-01-31'];
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->signIn();
-        $this->empresa = Empresa::factory()->create();
-        config(['services.reports.url' => 'http://reports:8080', 'services.reports.token' => 'test-token']);
     }
 
-    public function test_balanza_is_fetched_from_the_reports_service_with_the_service_token(): void
+    public function test_report_pages_render_the_answer_of_the_core(): void
     {
-        Http::fake(['reports:8080/*' => Http::response(['desde' => '2026-01-01', 'hasta' => '2026-01-31', 'cuentas' => [], 'totales' => []])]);
+        $this->ledger('GET', '/empresas/1/balanza', $this->header + ['cuentas' => [], 'totales' => ['cargosPeriodo' => '0.00', 'abonosPeriodo' => '0.00', 'saldo' => '0.00']]);
+        $this->ledger('GET', '/empresas/1/diario', $this->header + ['polizas' => [], 'totales' => ['cargos' => '0.00', 'abonos' => '0.00']]);
 
-        $this->get(route('empresas.reportes.balanza', [$this->empresa, 'desde' => '2026-01-01', 'hasta' => '2026-01-31', 'incluirSinMovimientos' => 1]))
+        $this->get(route('empresas.reportes.index', 1))->assertInertia(fn (Assert $page) => $page->component('Reportes/Index')->has('defaults.desde'));
+        $this->get(route('empresas.reportes.balanza', [1, ...self::PERIOD, 'incluirSinMovimientos' => 1]))
             ->assertInertia(fn (Assert $page) => $page->component('Reportes/Balanza')->where('reporte.desde', '2026-01-01'));
+        $this->get(route('empresas.reportes.diario', [1, ...self::PERIOD]))
+            ->assertInertia(fn (Assert $page) => $page->component('Reportes/Diario'));
 
-        Http::assertSent(fn (Request $request) => $request->hasHeader('X-Service-Token', 'test-token')
-            && str_contains($request->url(), "/api/v1/empresas/{$this->empresa->id}/balanza")
-            && $request['incluirSinMovimientos'] === 'true');
+        Http::assertSent(fn (Request $request) => str_contains($request->url(), 'balanza') && $request['incluirSinMovimientos'] === 'true');
     }
 
-    public function test_invalid_ranges_never_reach_the_service(): void
+    public function test_pdfs_are_downloads(): void
     {
-        Http::fake();
+        $this->ledgerRaw('GET', '/empresas/1/balanza.pdf', '%PDF-1.7 a');
+        $this->ledgerRaw('GET', '/empresas/1/diario.pdf', '%PDF-1.7 b');
 
-        $this->get(route('empresas.reportes.diario', [$this->empresa, 'desde' => '2026-02-01', 'hasta' => '2026-01-01']))
-            ->assertSessionHasErrors('hasta');
-        $this->get(route('empresas.reportes.diario', [$this->empresa, 'desde' => '2024-01-01', 'hasta' => '2026-01-01']))
-            ->assertSessionHasErrors('hasta');
-
-        Http::assertNothingSent();
+        $this->get(route('empresas.reportes.balanza.pdf', [1, ...self::PERIOD]))->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf')->assertDownload('balanza_1_2026-01-01_2026-01-31.pdf');
+        $this->get(route('empresas.reportes.diario.pdf', [1, ...self::PERIOD]))->assertDownload('libro_diario_1_2026-01-01_2026-01-31.pdf');
     }
 
-    public function test_service_outage_redirects_with_a_friendly_error(): void
+    public function test_invalid_periods_never_reach_the_core(): void
     {
-        Http::fake(['*' => Http::response('boom', 503)]);
+        $url = fn (string $from, string $to) => route('empresas.reportes.diario', [1, 'desde' => $from, 'hasta' => $to]);
 
-        $this->get(route('empresas.reportes.diario', [$this->empresa, 'desde' => '2026-01-01', 'hasta' => '2026-01-31']))
-            ->assertRedirect(route('empresas.reportes.index', $this->empresa))
-            ->assertSessionHas('error', 'El servicio de reportes no está disponible.');
-    }
+        $this->get($url('2026-02-01', '2026-01-01'))->assertSessionHasErrors('hasta');
+        $this->get($url('2025-01-01', '2026-01-02'))->assertSessionHasErrors('hasta'); // 367 days, both ends included
+        $this->get($url('ayer', '2026-01-01'))->assertSessionHasErrors('desde');
 
-    public function test_pdf_is_proxied_as_a_download(): void
-    {
-        Http::fake(['*' => Http::response('%PDF-1.7 fake', 200, ['Content-Type' => 'application/pdf'])]);
-
-        $this->get(route('empresas.reportes.pdf', [$this->empresa, 'balanza', 'desde' => '2026-01-01', 'hasta' => '2026-01-31']))
-            ->assertOk()
-            ->assertHeader('Content-Type', 'application/pdf')
-            ->assertDownload("balanza_{$this->empresa->id}_2026-01-01_2026-01-31.pdf");
-    }
-
-    public function test_client_errors_are_not_retried(): void
-    {
-        Http::fake(['*' => Http::response(['error' => 'unauthorized'], 401)]);
-
-        $this->get(route('empresas.reportes.diario', [$this->empresa, 'desde' => '2026-01-01', 'hasta' => '2026-01-31']))
-            ->assertSessionHas('error');
-
-        Http::assertSentCount(1);
-    }
-
-    public function test_server_errors_are_retried(): void
-    {
-        Http::fake(['*' => Http::response('down', 503)]);
-
-        $this->get(route('empresas.reportes.diario', [$this->empresa, 'desde' => '2026-01-01', 'hasta' => '2026-01-31']));
-
-        Http::assertSentCount(2);
-    }
-
-    public function test_non_json_success_response_is_handled(): void
-    {
-        Http::fake(['*' => Http::response('<html>proxy page</html>', 200)]);
-
-        $this->get(route('empresas.reportes.balanza', [$this->empresa, 'desde' => '2026-01-01', 'hasta' => '2026-01-31']))
-            ->assertRedirect(route('empresas.reportes.index', $this->empresa))
-            ->assertSessionHas('error');
+        $this->assertSame(0, $this->ledgerCalls('GET', '/empresas/1/diario'));
     }
 }

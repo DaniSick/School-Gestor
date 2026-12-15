@@ -2,18 +2,29 @@
 
 namespace App\Providers;
 
+use App\Ledger\Contracts\Accounts;
+use App\Ledger\Contracts\Companies;
+use App\Ledger\Contracts\EntryTypes;
+use App\Ledger\Contracts\JournalEntries;
+use App\Ledger\Contracts\Reports;
+use App\Ledger\Http\HttpAccounts;
+use App\Ledger\Http\HttpCompanies;
+use App\Ledger\Http\HttpEntryTypes;
+use App\Ledger\Http\HttpJournalEntries;
+use App\Ledger\Http\HttpReports;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
-    public function register(): void
-    {
-        //
-    }
+    /** Accounting ports and the adapters that reach the Java core over HTTP. */
+    public array $bindings = [
+        Accounts::class => HttpAccounts::class,
+        Companies::class => HttpCompanies::class,
+        EntryTypes::class => HttpEntryTypes::class,
+        JournalEntries::class => HttpJournalEntries::class,
+        Reports::class => HttpReports::class,
+    ];
 
     /**
      * Bootstrap any application services.

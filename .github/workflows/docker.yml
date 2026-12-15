@@ -27,13 +27,13 @@ jobs:
           - image: app
             context: .
             dockerfile: docker/app/Dockerfile
-          - image: reports
-            context: services/reports
-            dockerfile: services/reports/Dockerfile
+          - image: ledger-core
+            context: services/ledger-core
+            dockerfile: services/ledger-core/Dockerfile
     env:
       IMAGE: ghcr.io/danisick/ledgerflow-${{ matrix.image }}  # image names must be lowercase
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
@@ -92,7 +92,7 @@ jobs:
       matrix:
         db: [pgsql, mysql]
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
           pattern: image-*
@@ -108,7 +108,7 @@ jobs:
           APP_KEY=base64:$(openssl rand -base64 32)
           APP_URL=http://localhost:8080
           DB_PASSWORD=$(openssl rand -hex 16)
-          REPORTS_SERVICE_TOKEN=$(openssl rand -hex 32)
+          LEDGER_CORE_TOKEN=$(openssl rand -hex 32)
           EOF
           files="-f compose.yaml"
           [ "${{ matrix.db }}" = mysql ] && files="$files -f compose.mysql.yaml"
@@ -119,16 +119,17 @@ jobs:
           docker compose --env-file ci.env $FILES exec -T app php artisan db:seed --force
           curl -fsS http://localhost:8080/up
           curl -fsS -o /dev/null -w 'login %{http_code}\n' http://localhost:8080/login
-          # Reports service reachable from the app with the shared token, through the internal network only
+          # Accounting core reachable from the app with the shared token, through the internal network only
           docker compose --env-file ci.env $FILES exec -T app php artisan tinker --execute='
-            $e = App\Models\Empresa::firstOrFail();
-            $r = app(App\Services\Reports\ReportsClient::class)->balanza($e, now()->startOfYear()->toDateString(), now()->toDateString(), true);
+            $ids = array_column(app(App\Ledger\Contracts\Companies::class)->options(), "id");
+            if (count($ids) !== 2) { throw new RuntimeException("unexpected seed"); }
+            $r = app(App\Ledger\Contracts\Reports::class)->trialBalance($ids[0], now()->startOfYear()->toDateString(), now()->toDateString(), true);
             if (! isset($r["cuentas"])) { throw new RuntimeException("bad report"); }
             echo "balanza ok: ".count($r["cuentas"])." cuentas\n";'
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '26'
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium

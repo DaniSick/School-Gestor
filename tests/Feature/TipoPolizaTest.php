@@ -2,47 +2,32 @@
 
 namespace Tests\Feature;
 
-use App\Services\PolizaService;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class TipoPolizaTest extends TestCase
 {
-    public function test_type_key_is_unique_per_company(): void
+    private array $diario = ['id' => 3, 'tipo' => 'Dr', 'descripcion' => 'Diario'];
+
+    public function test_crud_goes_through_the_core(): void
     {
         $this->signIn();
-        $a = $this->empresaConCatalogo();
-        $b = $this->empresaConCatalogo();
+        $this->ledger('GET', '/empresas/1/tipos-polizas', [$this->diario]);
+        $this->ledger('GET', '/empresas/1/tipos-polizas/3', $this->diario);
+        $this->ledger('POST', '/empresas/1/tipos-polizas', $this->diario, 201);
+        $this->ledger('PUT', '/empresas/1/tipos-polizas/3', $this->diario);
+        $this->ledger('DELETE', '/empresas/1/tipos-polizas/3', null, 204);
+        $form = ['tipo' => 'Dr', 'descripcion' => 'Diario'];
+        $index = route('empresas.tipos-polizas.index', 1);
 
-        $this->post(route('empresas.tipos-polizas.store', $a), ['tipo' => 'Dr'])->assertSessionHasErrors('tipo');
-        $this->post(route('empresas.tipos-polizas.store', $b), ['tipo' => 'Nm', 'descripcion' => 'Nómina'])->assertSessionHasNoErrors();
-    }
+        $this->get($index)->assertInertia(fn (Assert $page) => $page->component('TiposPolizas/Index')->where('tipos', [$this->diario]));
+        $this->get(route('empresas.tipos-polizas.create', 1))->assertInertia(fn (Assert $page) => $page->component('TiposPolizas/Form'));
+        $this->get(route('empresas.tipos-polizas.edit', [1, 3]))->assertInertia(fn (Assert $page) => $page->where('tipo', $this->diario));
+        $this->post(route('empresas.tipos-polizas.store', 1), $form)->assertRedirect($index);
+        $this->put(route('empresas.tipos-polizas.update', [1, 3]), $form)->assertRedirect($index);
+        $this->delete(route('empresas.tipos-polizas.destroy', [1, 3]))->assertRedirect($index);
 
-    public function test_types_of_another_company_are_not_reachable(): void
-    {
-        $this->signIn();
-        $a = $this->empresaConCatalogo();
-        $b = $this->empresaConCatalogo();
-        $tipoDeB = $b->tipoPolizas()->first();
-
-        $this->get(route('empresas.tipos-polizas.edit', [$a, $tipoDeB]))->assertNotFound();
-        $this->delete(route('empresas.tipos-polizas.destroy', [$a, $tipoDeB]))->assertNotFound();
-        $this->assertModelExists($tipoDeB);
-    }
-
-    public function test_type_in_use_cannot_be_deleted(): void
-    {
-        $this->signIn();
-        $empresa = $this->empresaConCatalogo();
-        $tipo = $empresa->tipoPolizas()->first();
-        app(PolizaService::class)->create($empresa, [
-            'tipo_poliza_id' => $tipo->id, 'descripcion' => 'x', 'fecha' => '2026-01-01',
-            'lineas' => [
-                ['cuenta_id' => $empresa->cuentas()->where('numero', '1101')->value('id'), 'cargo' => '5', 'abono' => '0'],
-                ['cuenta_id' => $empresa->cuentas()->where('numero', '1102')->value('id'), 'cargo' => '0', 'abono' => '5'],
-            ],
-        ]);
-
-        $this->delete(route('empresas.tipos-polizas.destroy', [$empresa, $tipo]))->assertSessionHas('error');
-        $this->assertModelExists($tipo);
+        $this->assertLedgerReceived('POST', '/empresas/1/tipos-polizas', $form);
+        $this->assertLedgerReceived('PUT', '/empresas/1/tipos-polizas/3', $form);
     }
 }

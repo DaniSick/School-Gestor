@@ -4,7 +4,7 @@
 
 ## Decision
 PostgreSQL 18 is the default container. MySQL 8 is available through a Compose profile. Migrations and
-queries use only Laravel's schema/query builder; the reports service uses portable SQL.
+queries use only Laravel's schema/query builder; the Java core uses portable SQL and Flyway.
 CI runs the full test suite against both engines.
 
 ## Consequences

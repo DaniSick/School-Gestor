@@ -16,8 +16,8 @@ async function createEmpresa(page: Page): Promise<{ id: string; nombre: string }
     await page.getByRole('button', { name: 'Guardar' }).click();
 
     await expect(page.getByText('Empresa registrada con éxito.')).toBeVisible();
-    const row = page.getByRole('row', { name: new RegExp(nombre) });
-    await row.getByRole('link', { name: 'Cuentas' }).click();
+    // Through the switcher: the list is paginated, so the new company may not be on its first page.
+    await page.getByLabel('Empresa activa').selectOption({ label: nombre });
     await page.waitForURL(/\/empresas\/\d+\/cuentas$/);
     const id = page.url().match(/\/empresas\/(\d+)\/cuentas/)![1];
     return { id, nombre };
@@ -81,6 +81,31 @@ test('posting a balanced entry updates balances and both reports', async ({ page
     await page.goto(`/empresas/${id}/reportes/diario?desde=2026-12-01&hasta=2026-12-31`);
     await expect(page.getByRole('heading', { name: 'Libro diario' })).toBeVisible();
     await expect(page.getByText('Depósito inicial E2E')).toBeVisible();
+});
+
+test('editing an entry replaces its amounts and balances', async ({ page }) => {
+    const { id } = await createEmpresa(page);
+    await page.goto(`/empresas/${id}/polizas/create`);
+    await page.getByLabel('Tipo').selectOption({ index: 1 });
+    await page.getByLabel('Descripción').fill('Por corregir');
+    await fillLine(page, 1, /^1102/, 'Cargo', '300');
+    await fillLine(page, 2, /^1101/, 'Abono', '300');
+    await page.getByRole('button', { name: 'Guardar póliza' }).click();
+    await expect(page.getByText('Póliza registrada con éxito.')).toBeVisible();
+
+    await page.getByRole('row', { name: /Por corregir/ }).getByRole('link', { name: 'Editar' }).click();
+    // The form opens with the stored lines.
+    await expect(page.getByLabel('Cargo de la línea 1')).toHaveValue('300.00');
+    await page.getByLabel('Cargo de la línea 1').fill('120.25');
+    await page.getByLabel('Abono de la línea 2').fill('120.25');
+    await page.getByRole('button', { name: 'Guardar póliza' }).click();
+    await expect(page.getByText('Póliza actualizada con éxito.')).toBeVisible();
+
+    await page.getByRole('link', { name: 'Por corregir' }).click();
+    await expect(page.getByRole('row', { name: /Totales/ })).toContainText('$120.25');
+    await page.goto(`/empresas/${id}/cuentas`);
+    await expect(page.getByText('$120.25').first()).toBeVisible();
+    await expect(page.getByText('$300.00')).toHaveCount(0);
 });
 
 test('an unbalanced entry is rejected by the server', async ({ page }) => {
