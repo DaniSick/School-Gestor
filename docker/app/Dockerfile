@@ -17,7 +17,7 @@ RUN composer dump-autoload --no-dev --optimize --classmap-authoritative --no-scr
 ############################
 # 2) Frontend assets
 ############################
-FROM node:22-alpine AS assets
+FROM node:26-alpine AS assets
 WORKDIR /app
 RUN corepack enable
 COPY package.json pnpm-lock.yaml ./
