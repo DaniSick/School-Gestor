@@ -2,7 +2,7 @@
 
 ## Requirements
 
-Docker (with Compose), PHP 8.4 + Composer and Node 22 + pnpm (only needed for running tools on the host).
+Docker (with Compose), PHP 8.4 + Composer and Node 26 + pnpm (only needed for running tools on the host).
 
 ## First run (Laravel Sail)
 
