@@ -58,6 +58,13 @@ class ApiErrorsIT extends ApiTest {
     }
 
     @Test
+    void unavailableResponseFormatIs406() throws Exception {
+        mvc.perform(MockMvcRequestBuilders.get("/api/v1/empresas").header("X-Service-Token", TOKEN).accept(MediaType.TEXT_HTML))
+                .andExpect(status().isNotAcceptable())
+                .andExpect(jsonPath("$.error").value("not_acceptable"));
+    }
+
+    @Test
     void writesAreAuditedWithTheActingUser(CapturedOutput output) throws Exception {
         mvc.perform(MockMvcRequestBuilders.post("/api/v1/empresas").header("X-Service-Token", TOKEN).header("X-User-Id", "42")
                         .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(empresaPayload())))

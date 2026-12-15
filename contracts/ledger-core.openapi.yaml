@@ -414,13 +414,13 @@ paths:
           format: int64
       - in: query
         name: desde
-        required: false
+        required: true
         schema:
           type: string
           format: date
       - in: query
         name: hasta
-        required: false
+        required: true
         schema:
           type: string
           format: date
@@ -484,13 +484,13 @@ paths:
           format: int64
       - in: query
         name: desde
-        required: false
+        required: true
         schema:
           type: string
           format: date
       - in: query
         name: hasta
-        required: false
+        required: true
         schema:
           type: string
           format: date
@@ -943,13 +943,13 @@ paths:
           format: int64
       - in: query
         name: desde
-        required: false
+        required: true
         schema:
           type: string
           format: date
       - in: query
         name: hasta
-        required: false
+        required: true
         schema:
           type: string
           format: date
@@ -1007,13 +1007,13 @@ paths:
           format: int64
       - in: query
         name: desde
-        required: false
+        required: true
         schema:
           type: string
           format: date
       - in: query
         name: hasta
-        required: false
+        required: true
         schema:
           type: string
           format: date
@@ -2000,7 +2000,7 @@ components:
           type: string
           description: "Stable code: validation_failed, invalid_body, invalid_parameter,\
             \ invalid_range, unauthorized, not_found, empresa_not_found, method_not_allowed,\
-            \ conflict, unsupported_media_type, internal_error"
+            \ conflict, not_acceptable, unsupported_media_type, internal_error"
           example: validation_failed
         fields:
           type: object

@@ -72,7 +72,7 @@ class FormInputTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"2026-02-30", "2026-1-1", "01/01/2026", "2026-01-01T00:00", "x"})
+    @ValueSource(strings = {"2026-02-30", "2026-1-1", "01/01/2026", "2026-01-01T00:00", "x", "+12345-01-01", "-0044-03-15", "0000-01-01", "0999-12-31"})
     void rejectsDatesThatAreNotIso(String value) {
         FormInput input = input(value);
         assertThat(input.requiredDate("f")).isNull();

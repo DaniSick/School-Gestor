@@ -243,6 +243,13 @@ class ReportsApiIT extends ApiTest {
         }
 
         @Test
+        void yearsTheDatabasesCannotStoreAre400() throws Exception {
+            mvc.perform(authed("/api/v1/empresas/1/diario?desde=0999-01-01&hasta=0999-01-31"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.error").value("invalid_range"));
+        }
+
+        @Test
         void nonNumericEmpresaIs400WithoutInternals() throws Exception {
             mvc.perform(authed("/api/v1/empresas/abc/balanza?" + PERIOD))
                     .andExpect(status().isBadRequest())

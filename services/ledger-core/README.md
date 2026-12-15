@@ -11,7 +11,7 @@ MySQL 8.4 run the same SQL.
 
 The contract is [`contracts/ledger-core.openapi.yaml`](../../contracts/ledger-core.openapi.yaml) (OpenAPI 3.1). Every
 `/api/**` call requires `X-Service-Token: $LEDGER_CORE_TOKEN`. The optional `X-User-Id` (numeric) only labels log lines,
-including one `ledger.audit` line per committed write.
+including the `ledger.audit` lines that record each committed write.
 
 Paths are relative to `/api/v1`; `{e}` is a company id.
 
@@ -49,7 +49,7 @@ Conventions:
 | 400 | `invalid_body`, `invalid_parameter`, `invalid_range` | unreadable JSON, malformed path or query value, report period |
 | 401 | `unauthorized` | missing or wrong token |
 | 404 | `not_found` (`empresa_not_found` in reports) | missing, or owned by another company |
-| 405, 415 | `method_not_allowed`, `unsupported_media_type` | |
+| 405, 406, 415 | `method_not_allowed`, `not_acceptable`, `unsupported_media_type` | |
 | 409 | `conflict` | business rule, or a concurrent change |
 | 500 | `internal_error` | details are only logged |
 
@@ -109,6 +109,12 @@ table and index only when it is missing:
 - empty database, or one with only Laravel's own tables: the five accounting tables are created with the names, types,
   keys and indexes Laravel used. The exception is `cuentas.tipo`, a `varchar(20)` with a CHECK instead of an ENUM (MySQL)
   or `varchar(255)` (PostgreSQL).
+
+Laravel must not create these tables as well: if its accounting migrations run after `V1`, they fail because the tables
+(or the reporting indexes) already exist. Remove them or guard them with `Schema::hasTable` / `Schema::hasIndex`.
+
+MySQL cannot roll back DDL. If `V1` is interrupted there, delete its failed row from `ledger_schema_history` and restart:
+it continues with whatever is missing.
 
 Later changes are normal versioned migrations in `dev.ledgerflow.core.migration`. The database user needs DDL rights.
 

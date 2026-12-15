@@ -14,6 +14,9 @@ public record DateRange(LocalDate desde, LocalDate hasta) {
         if (desde == null || hasta == null) {
             throw new InvalidInputException("invalid_range", "Los parámetros 'desde' y 'hasta' son obligatorios (YYYY-MM-DD)");
         }
+        if (desde.getYear() < 1000 || hasta.getYear() > 9999) {
+            throw new InvalidInputException("invalid_range", "El año debe estar entre 1000 y 9999");
+        }
         if (desde.isAfter(hasta)) {
             throw new InvalidInputException("invalid_range", "'desde' no puede ser posterior a 'hasta'");
         }

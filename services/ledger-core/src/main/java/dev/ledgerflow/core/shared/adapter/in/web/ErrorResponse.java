@@ -10,7 +10,7 @@ import java.util.Map;
 public record ErrorResponse(
         @Schema(requiredMode = RequiredMode.REQUIRED, example = "validation_failed",
                 description = "Stable code: validation_failed, invalid_body, invalid_parameter, invalid_range, unauthorized, "
-                        + "not_found, empresa_not_found, method_not_allowed, conflict, unsupported_media_type, internal_error")
+                        + "not_found, empresa_not_found, method_not_allowed, conflict, not_acceptable, unsupported_media_type, internal_error")
         String error,
         @Schema(requiredMode = RequiredMode.REQUIRED, description = "Message for the end user, in Spanish")
         String message,

@@ -5,9 +5,7 @@ import dev.ledgerflow.core.shared.domain.Submission;
 import dev.ledgerflow.core.shared.domain.ValidationErrors;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
-import java.time.format.ResolverStyle;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -20,8 +18,8 @@ import java.util.regex.Pattern;
  */
 public final class FormInput {
 
-    private static final DateTimeFormatter DATE =
-            DateTimeFormatter.ofPattern("uuuu-MM-dd").withResolverStyle(ResolverStyle.STRICT);
+    // Four digits from year 1000: the range both databases store and that reads back as YYYY-MM-DD.
+    private static final Pattern DATE = Pattern.compile("[1-9]\\d{3}-\\d{2}-\\d{2}");
     private static final Pattern INTEGER = Pattern.compile("[+-]?\\d{1,18}");
     private static final Pattern DECIMAL = Pattern.compile("[+-]?(\\d{1,30}(\\.\\d{0,30})?|\\.\\d{1,30})");
     private static final Pattern EMAIL = Pattern.compile("[^\\s@]+@[^\\s@]+");
@@ -111,8 +109,8 @@ public final class FormInput {
             return null;
         }
         try {
-            if (value instanceof String text) {
-                return LocalDate.parse(text, DATE);
+            if (value instanceof String text && DATE.matcher(text).matches()) {
+                return LocalDate.parse(text);
             }
         } catch (DateTimeParseException e) {
             // reported below
