@@ -13,6 +13,19 @@ export default defineConfig({
         react(),
         tailwindcss(),
     ],
+    build: {
+        rolldownOptions: {
+            output: {
+                // Libraries change less often than the app: browsers keep them cached across releases.
+                codeSplitting: {
+                    groups: [
+                        { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler|@inertiajs)[\\/]/ },
+                        { name: 'ui', test: /node_modules[\\/]/ },
+                    ],
+                },
+            },
+        },
+    },
     resolve: {
         alias: { '@': resolve(import.meta.dirname, 'resources/js') },
     },

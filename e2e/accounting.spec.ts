@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { login, rfc, uid } from './helpers';
+import { choose, login, rfc, uid } from './helpers';
 
 /** Creates a company through the UI and returns its id (it starts with the default chart of accounts). */
 async function createEmpresa(page: Page): Promise<{ id: string; nombre: string }> {
@@ -17,22 +17,15 @@ async function createEmpresa(page: Page): Promise<{ id: string; nombre: string }
 
     await expect(page.getByText('Empresa registrada con éxito.')).toBeVisible();
     // Through the switcher: the list is paginated, so the new company may not be on its first page.
-    await page.getByLabel('Empresa activa').selectOption({ label: nombre });
+    await choose(page, 'Empresa activa', nombre);
     await page.waitForURL(/\/empresas\/\d+\/cuentas$/);
     const id = page.url().match(/\/empresas\/(\d+)\/cuentas/)![1];
     return { id, nombre };
 }
 
 async function fillLine(page: Page, line: number, cuenta: RegExp, side: 'Cargo' | 'Abono', amount: string) {
-    await page.getByLabel(`Cuenta de la línea ${line}`).selectOption({ label: (await optionLabel(page, line, cuenta)) });
+    await choose(page, `Cuenta de la línea ${line}`, cuenta);
     await page.getByLabel(`${side} de la línea ${line}`).fill(amount);
-}
-
-async function optionLabel(page: Page, line: number, pattern: RegExp): Promise<string> {
-    const labels = await page.getByLabel(`Cuenta de la línea ${line}`).locator('option').allTextContents();
-    const match = labels.find((l) => pattern.test(l));
-    if (!match) throw new Error(`No account option matching ${pattern}`);
-    return match;
 }
 
 test.beforeEach(async ({ page }) => {
@@ -50,7 +43,7 @@ test('posting a balanced entry updates balances and both reports', async ({ page
     const { id } = await createEmpresa(page);
 
     await page.goto(`/empresas/${id}/polizas/create`);
-    await page.getByLabel('Tipo').selectOption({ index: 1 });
+    await choose(page, 'Tipo', /Diario/);
     await page.getByLabel('Fecha').fill('2026-12-10');
     await page.getByLabel('Descripción').fill('Depósito inicial E2E');
     await fillLine(page, 1, /^1102/, 'Cargo', '1500.50');
@@ -86,7 +79,7 @@ test('posting a balanced entry updates balances and both reports', async ({ page
 test('editing an entry replaces its amounts and balances', async ({ page }) => {
     const { id } = await createEmpresa(page);
     await page.goto(`/empresas/${id}/polizas/create`);
-    await page.getByLabel('Tipo').selectOption({ index: 1 });
+    await choose(page, 'Tipo', /Diario/);
     await page.getByLabel('Descripción').fill('Por corregir');
     await fillLine(page, 1, /^1102/, 'Cargo', '300');
     await fillLine(page, 2, /^1101/, 'Abono', '300');
@@ -112,7 +105,7 @@ test('an unbalanced entry is rejected by the server', async ({ page }) => {
     const { id } = await createEmpresa(page);
 
     await page.goto(`/empresas/${id}/polizas/create`);
-    await page.getByLabel('Tipo').selectOption({ index: 1 });
+    await choose(page, 'Tipo', /Diario/);
     await page.getByLabel('Descripción').fill('Descuadrada');
     await fillLine(page, 1, /^1102/, 'Cargo', '100');
     await fillLine(page, 2, /^1101/, 'Abono', '99.99');
@@ -126,7 +119,7 @@ test('an unbalanced entry is rejected by the server', async ({ page }) => {
 test('an account with movements cannot be deleted', async ({ page }) => {
     const { id } = await createEmpresa(page);
     await page.goto(`/empresas/${id}/polizas/create`);
-    await page.getByLabel('Tipo').selectOption({ index: 1 });
+    await choose(page, 'Tipo', /Diario/);
     await page.getByLabel('Descripción').fill('Movimiento');
     await fillLine(page, 1, /^1102/, 'Cargo', '10');
     await fillLine(page, 2, /^1101/, 'Abono', '10');
@@ -134,7 +127,7 @@ test('an account with movements cannot be deleted', async ({ page }) => {
     await expect(page.getByText('Póliza registrada con éxito.')).toBeVisible();
 
     await page.goto(`/empresas/${id}/cuentas`);
-    page.once('dialog', (d) => d.accept());
     await page.getByRole('button', { name: /Eliminar la cuenta 1101 Caja/ }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Eliminar' }).click();
     await expect(page.getByText('No se puede eliminar: la cuenta o sus subcuentas tienen movimientos.')).toBeVisible();
 });

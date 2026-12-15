@@ -1,7 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
+import { cn } from 'cn';
 import { BarChart3, BookOpen, Building2, FileText, LayoutDashboard, ListTree, LogOut, type LucideIcon } from 'lucide-react';
 import { useEmpresaActiva } from '@/hooks/useEmpresaActiva';
-import { cn } from '@/lib/cn';
 import { routes } from '@/lib/routes';
 
 interface NavItem {
@@ -71,7 +71,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
 
             {activa && (
                 <div>
-                    <p className="mb-2 truncate px-3 text-xs font-semibold uppercase tracking-wider text-slate-500">{activa.nombre}</p>
+                    <p className="mb-2 truncate px-3 text-xs font-semibold uppercase tracking-wider text-slate-400">{activa.nombre}</p>
                     <ul className="space-y-1">
                         {nav.empresa.map((item) => (
                             <li key={item.href}>

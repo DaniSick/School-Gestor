@@ -23,13 +23,13 @@ export default function Dashboard({ stats }: Props) {
             <PageHeader title={`Hola, ${auth.user?.name ?? ''}`} subtitle="Resumen general del sistema contable." />
             <div className="grid gap-4 sm:grid-cols-3">
                 {tiles.map(({ key, label, icon: Icon }) => (
-                    <Card key={key} className="flex items-center gap-4 p-5">
-                        <span className="rounded-lg bg-brand-50 p-3 text-brand-600">
+                    <Card key={key} className="flex-row items-center gap-4 p-5">
+                        <span className="rounded-lg bg-primary/10 p-3 text-primary">
                             <Icon className="size-5" aria-hidden />
                         </span>
                         <div>
-                            <p className="text-sm text-slate-500">{label}</p>
-                            <p className="text-2xl font-semibold tabular-nums text-slate-900">{stats[key]}</p>
+                            <p className="text-sm text-muted-foreground">{label}</p>
+                            <p className="text-2xl font-semibold tabular-nums text-foreground">{stats[key]}</p>
                         </div>
                     </Card>
                 ))}

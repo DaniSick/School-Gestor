@@ -6,7 +6,7 @@ interface FormFieldProps {
     error?: string;
     hint?: string;
     className?: string;
-    /** A single form control; it receives id, invalid and aria-describedby. */
+    /** A single form control; it receives id, aria-invalid and aria-describedby. */
     children: ReactElement<Record<string, unknown>>;
 }
 
@@ -16,20 +16,20 @@ export function FormField({ label, error, hint, className, children }: FormField
     const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
 
     const control = isValidElement(children)
-        ? cloneElement(children, { id, invalid: Boolean(error), 'aria-describedby': describedBy })
+        ? cloneElement(children, { id, 'aria-invalid': error ? true : undefined, 'aria-describedby': describedBy })
         : children;
 
     return (
         <div className={className}>
-            <Label htmlFor={id}>{label}</Label>
+            <Label htmlFor={id} className="mb-1.5">{label}</Label>
             {control}
             {error ? (
-                <p id={`${id}-error`} className="mt-1 text-sm text-red-600">
+                <p id={`${id}-error`} className="mt-1 text-sm text-destructive">
                     {error}
                 </p>
             ) : (
                 hint && (
-                    <p id={`${id}-hint`} className="mt-1 text-xs text-slate-500">
+                    <p id={`${id}-hint`} className="mt-1 text-xs text-muted-foreground">
                         {hint}
                     </p>
                 )

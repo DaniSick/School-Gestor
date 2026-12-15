@@ -9,12 +9,12 @@ import type { EmpresaRef } from '@/types';
 
 function ReportCard({ icon, title, description, children }: { icon: ReactNode; title: string; description: string; children: ReactNode }) {
     return (
-        <Card className="p-6">
+        <Card className="gap-0 p-6">
             <div className="mb-4 flex items-center gap-3">
-                <span className="rounded-lg bg-brand-50 p-2.5 text-brand-600">{icon}</span>
+                <span className="rounded-lg bg-primary/10 p-2.5 text-primary">{icon}</span>
                 <div>
-                    <h2 className="font-semibold text-slate-900">{title}</h2>
-                    <p className="text-sm text-slate-500">{description}</p>
+                    <h2 className="font-semibold text-foreground">{title}</h2>
+                    <p className="text-sm text-muted-foreground">{description}</p>
                 </div>
             </div>
             {children}
@@ -26,7 +26,7 @@ export default function ReportesIndex({ empresa, defaults }: { empresa: EmpresaR
     return (
         <>
             <Head title="Reportes" />
-            <PageHeader title="Reportes" subtitle={`${empresa.nombre} · generados por el servicio de reportes (Spring Boot).`} />
+            <PageHeader title="Reportes" subtitle={`${empresa.nombre} · consulta en pantalla o descarga en PDF.`} />
             <div className="grid gap-6 lg:grid-cols-2">
                 <ReportCard icon={<Scale className="size-5" />} title="Balanza de comprobación" description="Cargos y abonos del periodo y saldo por cuenta.">
                     <ReportFilters action={routes.reportes.balanza(empresa.id)} initial={defaults} showEmptyToggle />

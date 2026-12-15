@@ -26,11 +26,11 @@ export default function PolizasIndex({ empresa, polizas }: { empresa: EmpresaRef
                 after={<Pagination result={polizas} />}
                 columns={[
                     { header: 'Fecha', cell: (p) => formatDate(p.fecha) },
-                    { header: 'Tipo', cell: (p) => <Badge tone="info">{p.tipo.tipo}</Badge> },
+                    { header: 'Tipo', cell: (p) => <Badge variant="info">{p.tipo.tipo}</Badge> },
                     {
                         header: 'Descripción',
                         cell: (p) => (
-                            <Link href={routes.polizas.show(empresa.id, p.id)} className="font-medium text-brand-700 hover:underline">
+                            <Link href={routes.polizas.show(empresa.id, p.id)} className="font-medium text-primary hover:underline">
                                 {p.descripcion}
                             </Link>
                         ),

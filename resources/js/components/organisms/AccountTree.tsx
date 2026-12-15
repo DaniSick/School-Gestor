@@ -1,8 +1,8 @@
+import { cn } from 'cn';
 import { ChevronRight, Pencil } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Badge, ButtonLink, Card, Money } from '@/components/atoms';
 import { DeleteButton, EmptyState } from '@/components/molecules';
-import { cn } from '@/lib/cn';
 import { fromCents, toCents } from '@/lib/format';
 import { routes } from '@/lib/routes';
 import type { Cuenta } from '@/types';
@@ -29,7 +29,7 @@ function Row({ node, depth, empresaId }: { node: Node; depth: number; empresaId:
 
     return (
         <>
-            <div className="grid grid-cols-[1fr_auto] items-center gap-4 border-b border-slate-100 px-4 py-2.5 text-sm hover:bg-slate-50 md:grid-cols-[1fr_8rem_8rem_8rem_auto]">
+            <div className="grid grid-cols-[1fr_auto_auto] items-center gap-3 border-b px-4 py-2.5 text-sm hover:bg-muted/50 md:grid-cols-[1fr_8rem_8rem_8rem_auto]">
                 <div className="flex min-w-0 items-center gap-2" style={{ paddingLeft: `${depth * 1.25}rem` }}>
                     <button
                         type="button"
@@ -37,22 +37,24 @@ function Row({ node, depth, empresaId }: { node: Node; depth: number; empresaId:
                         disabled={!hasChildren}
                         aria-expanded={hasChildren ? open : undefined}
                         aria-label={open ? 'Contraer' : 'Expandir'}
-                        className="rounded p-0.5 text-slate-400 enabled:hover:bg-slate-200 disabled:invisible"
+                        className="rounded p-0.5 text-muted-foreground enabled:hover:bg-muted disabled:invisible"
                     >
                         <ChevronRight className={cn('size-4 transition-transform', open && 'rotate-90')} />
                     </button>
-                    <span className="font-mono text-slate-500">{node.numero}</span>
+                    <span className="font-mono text-muted-foreground">{node.numero}</span>
                     <span className={cn('truncate', node.tipo === 'acumulativa' && 'font-semibold')}>{node.nombre}</span>
-                    <Badge tone={node.tipo === 'detalle' ? 'info' : 'neutral'}>{node.tipo}</Badge>
+                    <Badge variant={node.tipo === 'detalle' ? 'info' : 'secondary'} className="hidden sm:inline-flex">
+                        {node.tipo}
+                    </Badge>
                 </div>
                 <Money value={node.cargo} className="hidden text-right md:block" />
                 <Money value={node.haber} className="hidden text-right md:block" />
-                <Money value={saldo} className="hidden text-right font-medium md:block" />
+                <Money value={saldo} className="text-right font-medium" />
                 <div className="flex justify-end gap-1">
-                    <ButtonLink href={routes.cuentas.edit(empresaId, node.id)} variant="ghost" size="sm" aria-label={`Editar ${node.nombre}`}>
-                        <Pencil className="size-4" />
+                    <ButtonLink href={routes.cuentas.edit(empresaId, node.id)} variant="ghost" size="icon-sm" aria-label={`Editar ${node.nombre}`}>
+                        <Pencil />
                     </ButtonLink>
-                    <DeleteButton url={routes.cuentas.show(empresaId, node.id)} subject={`la cuenta ${node.numero} ${node.nombre}`} label="" />
+                    <DeleteButton url={routes.cuentas.show(empresaId, node.id)} subject={`la cuenta ${node.numero} ${node.nombre}`} />
                 </div>
             </div>
             {open && node.children.map((child) => <Row key={child.id} node={child} depth={depth + 1} empresaId={empresaId} />)}
@@ -64,8 +66,8 @@ export function AccountTree({ cuentas, empresaId }: { cuentas: Cuenta[]; empresa
     const tree = useMemo(() => buildTree(cuentas), [cuentas]);
 
     return (
-        <Card className="overflow-hidden">
-            <div className="hidden grid-cols-[1fr_8rem_8rem_8rem_auto] gap-4 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-600 md:grid">
+        <Card className="gap-0 overflow-hidden py-0">
+            <div className="hidden grid-cols-[1fr_8rem_8rem_8rem_auto] gap-4 bg-muted/50 px-4 py-3 text-sm font-semibold text-muted-foreground md:grid">
                 <span>Cuenta</span>
                 <span className="text-right">Cargos</span>
                 <span className="text-right">Abonos</span>

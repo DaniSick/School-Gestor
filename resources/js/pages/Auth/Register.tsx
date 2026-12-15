@@ -1,7 +1,7 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
-import { Button, Input, Select } from '@/components/atoms';
-import { FormField } from '@/components/molecules';
+import { Button, Input } from '@/components/atoms';
+import { FormField, OptionSelect } from '@/components/molecules';
 import { routes } from '@/lib/routes';
 
 export default function Register() {
@@ -21,7 +21,7 @@ export default function Register() {
     return (
         <>
             <Head title="Registro" />
-            <h1 className="mb-6 text-xl font-semibold text-slate-900">Crear cuenta</h1>
+            <h1 className="mb-6 text-xl font-semibold text-foreground">Crear cuenta</h1>
             <form onSubmit={submit} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <FormField label="Nombre(s)" error={form.errors.name} className="sm:col-span-2">
                     <Input required autoFocus {...bind('name')} />
@@ -39,7 +39,14 @@ export default function Register() {
                     <Input maxLength={18} className="uppercase" {...bind('curp')} />
                 </FormField>
                 <FormField label="Sexo" error={form.errors.sexo}>
-                    <Select options={[{ value: '1', label: 'Masculino' }, { value: '2', label: 'Femenino' }]} {...bind('sexo')} />
+                    <OptionSelect
+                        options={[
+                            { value: '1', label: 'Masculino' },
+                            { value: '2', label: 'Femenino' },
+                        ]}
+                        value={form.data.sexo}
+                        onChange={(value) => form.setData('sexo', value)}
+                    />
                 </FormField>
                 <FormField label="Contraseña" error={form.errors.password}>
                     <Input type="password" autoComplete="new-password" required {...bind('password')} />
@@ -47,13 +54,13 @@ export default function Register() {
                 <FormField label="Confirmar contraseña" error={form.errors.password_confirmation}>
                     <Input type="password" autoComplete="new-password" required {...bind('password_confirmation')} />
                 </FormField>
-                <Button type="submit" className="sm:col-span-2" loading={form.processing}>
+                <Button type="submit" className="sm:col-span-2" disabled={form.processing}>
                     Registrarme
                 </Button>
             </form>
-            <p className="mt-6 text-center text-sm text-slate-500">
+            <p className="mt-6 text-center text-sm text-muted-foreground">
                 ¿Ya tienes cuenta?{' '}
-                <Link href={routes.login()} className="font-medium text-brand-600 hover:underline">
+                <Link href={routes.login()} className="font-medium text-primary hover:underline">
                     Inicia sesión
                 </Link>
             </p>

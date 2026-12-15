@@ -1,7 +1,7 @@
 import { useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
-import { Button, Checkbox, Input } from '@/components/atoms';
-import { FormField } from '@/components/molecules';
+import { Button, Input } from '@/components/atoms';
+import { CheckboxField, FormField } from '@/components/molecules';
 
 export interface ReportFilterValues {
     desde: string;
@@ -36,15 +36,14 @@ export function ReportFilters({ action, initial, showEmptyToggle, submitLabel = 
             </FormField>
             {showEmptyToggle && (
                 <div className="pb-2">
-                    <Checkbox
-                        id="incluir-sin-movimientos"
+                    <CheckboxField
                         label="Incluir cuentas sin movimientos"
                         checked={Boolean(form.data.incluirSinMovimientos)}
-                        onChange={(e) => form.setData('incluirSinMovimientos', e.target.checked)}
+                        onChange={(checked) => form.setData('incluirSinMovimientos', checked)}
                     />
                 </div>
             )}
-            <Button type="submit" loading={form.processing}>
+            <Button type="submit" disabled={form.processing}>
                 {submitLabel}
             </Button>
         </form>

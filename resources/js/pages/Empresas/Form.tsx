@@ -1,7 +1,7 @@
 import { Head, useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
-import { Card, Checkbox, Input } from '@/components/atoms';
-import { FormActions, FormField, PageHeader } from '@/components/molecules';
+import { Card, Input } from '@/components/atoms';
+import { CheckboxField, FormActions, FormField, PageHeader } from '@/components/molecules';
 import { routes } from '@/lib/routes';
 import type { Empresa } from '@/types';
 
@@ -62,7 +62,7 @@ export default function EmpresaFormPage({ empresa }: { empresa?: Empresa }) {
                         </FormField>
                     ))}
                     <div className="md:col-span-2">
-                        <Checkbox id="estatus" label="Empresa activa" checked={form.data.estatus} onChange={(e) => form.setData('estatus', e.target.checked)} />
+                        <CheckboxField label="Empresa activa" checked={form.data.estatus} onChange={(checked) => form.setData('estatus', checked)} />
                     </div>
                     <div className="md:col-span-2">
                         <FormActions cancelHref={routes.empresas.index()} processing={form.processing} />

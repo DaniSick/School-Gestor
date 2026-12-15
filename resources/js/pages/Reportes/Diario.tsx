@@ -1,6 +1,6 @@
 import { Head } from '@inertiajs/react';
 import { Download } from 'lucide-react';
-import { Badge, buttonClasses, Card, Money } from '@/components/atoms';
+import { Badge, buttonVariants, Card, Money } from '@/components/atoms';
 import { EmptyState, PageHeader } from '@/components/molecules';
 import { DataTable, ReportFilters } from '@/components/organisms';
 import { formatDate } from '@/lib/format';
@@ -41,7 +41,7 @@ export default function Diario({ empresa, reporte }: Props) {
                 title="Libro diario"
                 subtitle={`${empresa.nombre} · ${formatDate(reporte.desde)} – ${formatDate(reporte.hasta)}`}
                 actions={
-                    <a href={pdf} className={buttonClasses('secondary')}>
+                    <a href={pdf} className={buttonVariants({ variant: 'outline' })}>
                         <Download className="size-4" /> Descargar PDF
                     </a>
                 }
@@ -59,9 +59,9 @@ export default function Diario({ empresa, reporte }: Props) {
                     {reporte.polizas.map((p) => (
                         <section key={p.id} aria-label={`Póliza ${p.id}`}>
                             <h2 className="mb-2 flex flex-wrap items-center gap-2 text-sm">
-                                <span className="font-medium text-slate-900">{formatDate(p.fecha)}</span>
-                                <Badge tone="info">{p.tipo}</Badge>
-                                <span className="text-slate-600">{p.descripcion}</span>
+                                <span className="font-medium text-foreground">{formatDate(p.fecha)}</span>
+                                <Badge variant="info">{p.tipo}</Badge>
+                                <span className="text-muted-foreground">{p.descripcion}</span>
                             </h2>
                             <DataTable
                                 rows={p.lineas}
@@ -77,7 +77,7 @@ export default function Diario({ empresa, reporte }: Props) {
                             />
                         </section>
                     ))}
-                    <Card className="flex justify-end gap-8 p-4 text-sm font-semibold">
+                    <Card className="flex-row justify-end gap-8 p-4 text-sm font-semibold">
                         <span>
                             Total cargos: <Money value={reporte.totales.cargos} />
                         </span>
