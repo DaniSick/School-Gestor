@@ -1,0 +1,12 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:reports;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+  sql:
+    init:
+      mode: always
+
+ledger-core:
+  service-token: test-token-123
+  timezone: America/Mexico_City

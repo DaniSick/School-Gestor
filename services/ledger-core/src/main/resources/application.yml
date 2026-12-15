@@ -1,0 +1,41 @@
+spring:
+  application:
+    name: ledger-core
+  main:
+    banner-mode: "off"
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+  mvc:
+    problemdetails:
+      enabled: false
+  jackson:
+    default-property-inclusion: always
+
+server:
+  port: 8080
+  shutdown: graceful
+  error:
+    include-stacktrace: never
+    include-message: never
+    include-binding-errors: never
+    include-exception: false
+    whitelabel:
+      enabled: false
+
+management:
+  endpoints:
+    access:
+      default: none
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      access: read-only
+      show-details: never
+      probes:
+        enabled: true
+
+ledger-core:
+  service-token: ${LEDGER_CORE_TOKEN:}
+  timezone: ${LEDGER_CORE_TIMEZONE:America/Mexico_City}
