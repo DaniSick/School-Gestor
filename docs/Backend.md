@@ -7,16 +7,17 @@ Laravel handles sign-in, users, sessions and pages. Accounting rules live in the
 
 ```
 app/
+├── Access/              Roles, permissions and who may see which company
 ├── Http/
 │   ├── Controllers/     One per resource: ask a port, render a page or redirect
-│   ├── Middleware/      HandleInertiaRequests (props shared by every page)
-│   └── Requests/        Sign-in, registration and report period
+│   ├── Middleware/      HandleInertiaRequests (props shared by every page), EnsureUserIsActive
+│   └── Requests/        Sign-in, registration, users and report period
 ├── Ledger/
 │   ├── Contracts/       Ports: Companies, Accounts, EntryTypes, JournalEntries, Reports
 │   ├── Http/            Adapters that call ledger-core, over a shared LedgerClient
 │   └── Exceptions/      What can go wrong, with messages safe to show
-├── Console/Commands/    ledger:recalculate-balances
-└── Models/              User, Menu
+├── Console/Commands/    ledger:recalculate-balances, users:super-admin
+└── Models/              User, Acceso, Menu
 ```
 
 `AppServiceProvider::$bindings` connects each port to its adapter.
@@ -38,6 +39,7 @@ a clear refusal rather than silence.
 ## Conventions
 
 * Controllers forward only the fields they know, under the names the core uses in its errors.
+* Every route about a company sits in the `{empresa}` group or names its gate; see [Security](Security.md#roles-and-permissions).
 * Route ids are digits only, so malformed URLs are a 404 without calling the core.
 * Page props override shared props with the same key: shared props need names no page uses.
 

@@ -9,6 +9,7 @@ import dev.ledgerflow.core.empresa.domain.Empresa;
 import dev.ledgerflow.core.empresa.domain.EmpresaData;
 import dev.ledgerflow.core.empresa.domain.Rfc;
 import dev.ledgerflow.core.fakes.InMemoryBooks;
+import dev.ledgerflow.core.shared.domain.EmpresaScope;
 import dev.ledgerflow.core.shared.domain.NotFoundException;
 import dev.ledgerflow.core.shared.domain.PageRequest;
 import dev.ledgerflow.core.shared.domain.Submission;
@@ -38,7 +39,7 @@ class EmpresaServiceTest {
 
         assertThat(rejected(() -> books.empresas.create(new Submission<>(empresaData("Acme", "ACM010101AB1"), errors))))
                 .containsOnlyKeys("email", "nombre", "rfc");
-        assertThat(books.empresas.page(new PageRequest(1, 20)).total()).isEqualTo(1);
+        assertThat(books.empresas.page(EmpresaScope.every(), new PageRequest(1, 20)).total()).isEqualTo(1);
     }
 
     @Test

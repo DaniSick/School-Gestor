@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Ledger\Exceptions\LedgerException;
 use App\Ledger\Exceptions\LedgerNotFound;
@@ -26,6 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);
+        $middleware->alias(['active' => EnsureUserIsActive::class]);
         // Behind the Docker reverse proxy / Swarm ingress.
         $middleware->trustProxies(at: '*');
     })

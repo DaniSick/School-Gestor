@@ -8,6 +8,7 @@ import dev.ledgerflow.core.empresa.domain.Empresa;
 import dev.ledgerflow.core.empresa.domain.EmpresaData;
 import dev.ledgerflow.core.empresa.domain.EmpresaOption;
 import dev.ledgerflow.core.shared.application.port.out.AuditTrail;
+import dev.ledgerflow.core.shared.domain.EmpresaScope;
 import dev.ledgerflow.core.shared.domain.NotFoundException;
 import dev.ledgerflow.core.shared.domain.Page;
 import dev.ledgerflow.core.shared.domain.PageRequest;
@@ -33,14 +34,14 @@ public class EmpresaService implements ManageEmpresas, EmpresaAccess {
 
     @Override
     @Transactional(readOnly = true)
-    public Page<Empresa> page(PageRequest page) {
-        return repository.page(page);
+    public Page<Empresa> page(EmpresaScope scope, PageRequest page) {
+        return repository.page(scope, page);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<EmpresaOption> options() {
-        return repository.options();
+    public List<EmpresaOption> options(EmpresaScope scope) {
+        return repository.options(scope);
     }
 
     @Override

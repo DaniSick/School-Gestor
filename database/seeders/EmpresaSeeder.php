@@ -35,7 +35,7 @@ class EmpresaSeeder extends Seeder
             ],
         ];
 
-        $existing = array_column($companies->options(), 'nombre');
+        $existing = array_column($companies->options(null), 'nombre');
 
         foreach ($empresas as $empresa) {
             if (! in_array($empresa['nombre'], $existing, true)) {

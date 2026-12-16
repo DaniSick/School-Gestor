@@ -4,6 +4,7 @@ import dev.ledgerflow.core.empresa.domain.Empresa;
 import dev.ledgerflow.core.empresa.domain.EmpresaData;
 import dev.ledgerflow.core.empresa.domain.EmpresaOption;
 import dev.ledgerflow.core.empresa.domain.Rfc;
+import dev.ledgerflow.core.shared.domain.EmpresaScope;
 import dev.ledgerflow.core.shared.domain.Page;
 import dev.ledgerflow.core.shared.domain.PageRequest;
 import java.util.List;
@@ -12,10 +13,10 @@ import java.util.Optional;
 public interface EmpresaRepository {
 
     /** Ordered by nombre. */
-    Page<Empresa> page(PageRequest page);
+    Page<Empresa> page(EmpresaScope scope, PageRequest page);
 
     /** Ordered by nombre. */
-    List<EmpresaOption> options();
+    List<EmpresaOption> options(EmpresaScope scope);
 
     Optional<Empresa> find(long id);
 

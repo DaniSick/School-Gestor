@@ -23,7 +23,7 @@ class EmpresaTest extends TestCase
             ->where('empresas.page', 2)
             ->where('empresas.data.0.razonSocial', 'Acme S.A. de C.V.')
             // Regression: the switcher list must survive next to the paginated page prop.
-            ->where('empresasDisponibles', [['id' => 1, 'nombre' => 'Acme']]));
+            ->where('empresasDisponibles', [['id' => 1, 'nombre' => 'Acme', 'rol' => 'propietario']]));
     }
 
     public function test_store_forwards_only_known_fields(): void
@@ -62,7 +62,7 @@ class EmpresaTest extends TestCase
 
     public function test_unknown_or_malformed_ids_are_not_found(): void
     {
-        $this->signIn();
+        $this->signInSuperAdmin();
         $this->ledgerError('GET', '/empresas/7', 404, 'not_found', 'Empresa no encontrada.');
 
         $this->get(route('empresas.edit', 7))->assertNotFound();

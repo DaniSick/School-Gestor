@@ -21,6 +21,7 @@ import dev.ledgerflow.core.poliza.domain.Poliza;
 import dev.ledgerflow.core.poliza.domain.PolizaData;
 import dev.ledgerflow.core.poliza.domain.PolizaHeader;
 import dev.ledgerflow.core.shared.application.port.out.AuditTrail;
+import dev.ledgerflow.core.shared.domain.EmpresaScope;
 import dev.ledgerflow.core.shared.domain.AccountHierarchy;
 import dev.ledgerflow.core.shared.domain.Movement;
 import dev.ledgerflow.core.shared.domain.Page;
@@ -137,13 +138,14 @@ public final class InMemoryBooks {
         }
 
         @Override
-        public Page<Empresa> page(PageRequest page) {
-            return new Page<>(InMemoryBooks.page(sorted(), page), empresaRows.size());
+        public Page<Empresa> page(EmpresaScope scope, PageRequest page) {
+            List<Empresa> visible = sorted().stream().filter(e -> scope.includes(e.id())).toList();
+            return new Page<>(InMemoryBooks.page(visible, page), visible.size());
         }
 
         @Override
-        public List<EmpresaOption> options() {
-            return sorted().stream().map(e -> new EmpresaOption(e.id(), e.data().nombre())).toList();
+        public List<EmpresaOption> options(EmpresaScope scope) {
+            return sorted().stream().filter(e -> scope.includes(e.id())).map(e -> new EmpresaOption(e.id(), e.data().nombre())).toList();
         }
 
         @Override

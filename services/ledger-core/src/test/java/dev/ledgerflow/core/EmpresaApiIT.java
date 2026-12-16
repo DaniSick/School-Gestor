@@ -65,6 +65,30 @@ class EmpresaApiIT extends ApiTest {
     }
 
     @Test
+    void listingsAndStatsOnlyIncludeTheRequestedEmpresas() throws Exception {
+        long a = id(post("/empresas", with("nombre", "Alfa")));
+        long b = id(post("/empresas", with("nombre", "Beta")));
+        id(post("/empresas", with("nombre", "Gamma")));
+        asiento(a, "1101", "1102", "10");
+        String both = "?ids=" + b + "," + a + ",999999";
+
+        get("/empresas" + both + "&size=1")
+                .andExpect(jsonPath("$.data[*].nombre").value(contains("Alfa")))
+                .andExpect(jsonPath("$.total").value(2))
+                .andExpect(jsonPath("$.lastPage").value(2));
+        get("/empresas/options" + both).andExpect(jsonPath("$[*].nombre").value(contains("Alfa", "Beta")));
+        get("/stats" + both).andExpect(jsonPath("$.empresas").value(2)).andExpect(jsonPath("$.polizas").value(1));
+        get("/stats?ids=" + b).andExpect(jsonPath("$.cuentas").value(9)).andExpect(jsonPath("$.polizas").value(0));
+
+        // An empty list means none. It must never widen to every empresa.
+        get("/empresas?ids=").andExpect(status().isOk()).andExpect(jsonPath("$.data").isEmpty())
+                .andExpect(jsonPath("$.total").value(0));
+        get("/empresas/options?ids=").andExpect(status().isOk()).andExpect(jsonPath("$").isEmpty());
+        get("/stats?ids=").andExpect(jsonPath("$.empresas").value(0)).andExpect(jsonPath("$.cuentas").value(0));
+        get("/empresas?ids=x").andExpect(status().isBadRequest()).andExpect(jsonPath("$.error").value("invalid_parameter"));
+    }
+
+    @Test
     void emptyListDefaultsToOnePageOfTwenty() throws Exception {
         get("/empresas")
                 .andExpect(jsonPath("$.data").isEmpty())

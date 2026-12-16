@@ -33,7 +33,7 @@ Run the whole packaged stack (web app, queue, scheduler, Java core, PostgreSQL, 
 cp .env.example .env
 # set APP_KEY (base64:…), DB_PASSWORD and LEDGER_CORE_TOKEN
 docker compose up -d --build --wait
-docker compose exec app php artisan db:seed
+docker compose exec app php artisan db:seed   # demo only: creates a super admin with a public password
 ```
 
 Open http://localhost:8080 (`admin@example.com` / `password`, demo seed only).

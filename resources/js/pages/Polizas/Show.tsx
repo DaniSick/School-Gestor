@@ -3,11 +3,14 @@ import { Pencil } from 'lucide-react';
 import { Badge, ButtonLink, Card, Money } from '@/components/atoms';
 import { PageHeader } from '@/components/molecules';
 import { DataTable } from '@/components/organisms';
+import { usePermisos } from '@/hooks/usePermisos';
 import { formatDate } from '@/lib/format';
 import { routes } from '@/lib/routes';
 import type { EmpresaRef, LineaPoliza, PolizaDetalle } from '@/types';
 
 export default function PolizaShow({ empresa, poliza }: { empresa: EmpresaRef; poliza: PolizaDetalle }) {
+    const editable = usePermisos().puedeEditar(empresa.id);
+
     return (
         <>
             <Head title={`Póliza #${poliza.id}`} />
@@ -15,9 +18,11 @@ export default function PolizaShow({ empresa, poliza }: { empresa: EmpresaRef; p
                 title={poliza.descripcion}
                 subtitle={`Póliza #${poliza.id} · ${empresa.nombre}`}
                 actions={
-                    <ButtonLink href={routes.polizas.edit(empresa.id, poliza.id)} variant="outline">
-                        <Pencil className="size-4" /> Editar
-                    </ButtonLink>
+                    editable && (
+                        <ButtonLink href={routes.polizas.edit(empresa.id, poliza.id)} variant="outline">
+                            <Pencil className="size-4" /> Editar
+                        </ButtonLink>
+                    )
                 }
             />
             <Card className="mb-6 grid grid-cols-2 gap-4 p-5 text-sm md:grid-cols-4">

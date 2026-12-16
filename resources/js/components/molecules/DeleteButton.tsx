@@ -1,17 +1,5 @@
-import { router } from '@inertiajs/react';
 import { Trash2 } from 'lucide-react';
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-    AlertDialogTrigger,
-    Button,
-} from '@/components/atoms';
+import { ConfirmButton } from './ConfirmButton';
 
 interface DeleteButtonProps {
     url: string;
@@ -19,27 +7,16 @@ interface DeleteButtonProps {
     subject: string;
 }
 
-/** Icon button that asks for confirmation, then sends a DELETE request through Inertia. */
+/** Deletes a record after confirmation. */
 export function DeleteButton({ url, subject }: DeleteButtonProps) {
     return (
-        <AlertDialog>
-            <AlertDialogTrigger asChild>
-                <Button variant="ghost" size="icon-sm" className="text-destructive hover:text-destructive" aria-label={`Eliminar ${subject}`}>
-                    <Trash2 />
-                </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-                <AlertDialogHeader>
-                    <AlertDialogTitle>¿Eliminar {subject}?</AlertDialogTitle>
-                    <AlertDialogDescription>Esta acción no se puede deshacer.</AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                    <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                    <AlertDialogAction variant="destructive" onClick={() => router.delete(url, { preserveScroll: true })}>
-                        Eliminar
-                    </AlertDialogAction>
-                </AlertDialogFooter>
-            </AlertDialogContent>
-        </AlertDialog>
+        <ConfirmButton
+            url={url}
+            label={`Eliminar ${subject}`}
+            icon={<Trash2 />}
+            question={`¿Eliminar ${subject}?`}
+            consequence="Esta acción no se puede deshacer."
+            confirmLabel="Eliminar"
+        />
     );
 }

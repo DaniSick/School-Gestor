@@ -37,7 +37,7 @@ Only `app` publishes a port (8080). Both images run as non-root users (`www-data
 cp .env.example .env
 # Set at least: APP_KEY (php artisan key:generate --show), DB_PASSWORD, LEDGER_CORE_TOKEN
 docker compose up -d --build --wait
-docker compose exec app php artisan db:seed     # optional demo data
+docker compose exec app php artisan db:seed     # optional demo data; never on a public server (known super admin password)
 ```
 
 Open http://localhost:8080. Migrations run automatically on start (`RUN_MIGRATIONS=true`, guarded by
@@ -101,6 +101,17 @@ automatic rollback on failure.
 
 Going back to the previous version works for databases it created. One first created by this version cannot be used by
 the old one, whose migrations would try to create the accounting tables again.
+
+## Upgrading to roles and private companies
+
+Companies that already exist have no owner, so **after upgrading only super admins see them**.
+
+1. **Back up the database**, then update `ledger-core` before `app`. In the other order nobody sees other people's companies, but
+   counts and pagination include them until `ledger-core` is updated.
+2. Check who is a super admin: every user with `id_rol = 1`. To add one:
+   `docker compose exec app php artisan users:super-admin email@example.com`.
+   If you loaded the demo data, change the password of `admin@example.com` or deactivate it.
+3. Sign in as super admin, open each company and give its people access in **Accesos**.
 
 ## Verified
 

@@ -12,13 +12,18 @@ function visiblePages(page: number, lastPage: number): number[] {
 
 /** Page navigation over the current URL; hidden when everything fits in one page. */
 export function Pagination<T>({ result }: { result: Paginated<T> }) {
-    const path = usePage().url.split('?')[0];
+    const [path, query] = usePage().url.split('?');
     const { page, size, total, lastPage } = result;
 
     if (lastPage <= 1) return null;
 
     const pages = visiblePages(page, lastPage);
-    const href = (n: number) => `${path}?page=${n}`;
+    /** Keeps the other parameters, such as a search. */
+    const href = (n: number) => {
+        const params = new URLSearchParams(query);
+        params.set('page', String(n));
+        return `${path}?${params}`;
+    };
 
     return (
         <nav className="flex flex-wrap items-center justify-between gap-2 border-t px-4 py-3 text-sm" aria-label="Paginación">

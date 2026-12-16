@@ -1,8 +1,9 @@
 import { Link, usePage } from '@inertiajs/react';
 import { cn } from 'cn';
-import { BarChart3, BookOpen, Building2, FileText, LayoutDashboard, ListTree, LogOut, type LucideIcon } from 'lucide-react';
+import { BarChart3, BookOpen, Building2, FileText, LayoutDashboard, ListTree, LogOut, UserCog, Users, type LucideIcon } from 'lucide-react';
 import { useEmpresaActiva } from '@/hooks/useEmpresaActiva';
 import { routes } from '@/lib/routes';
+import type { SharedProps } from '@/types';
 
 interface NavItem {
     label: string;
@@ -14,11 +15,13 @@ interface NavItem {
 
 function useNavigation(): { general: NavItem[]; empresa: NavItem[] } {
     const { activa } = useEmpresaActiva();
+    const { auth } = usePage<SharedProps>().props;
 
     return {
         general: [
             { label: 'Inicio', href: routes.dashboard(), icon: LayoutDashboard },
             { label: 'Empresas', href: routes.empresas.index(), icon: Building2, match: /^\/empresas(\/create|\/\d+\/edit)?(\?|$)/ },
+            ...(auth.user?.superAdmin ? [{ label: 'Usuarios', href: routes.usuarios.index(), icon: UserCog }] : []),
         ],
         empresa: activa
             ? [
@@ -26,6 +29,7 @@ function useNavigation(): { general: NavItem[]; empresa: NavItem[] } {
                   { label: 'Tipos de póliza', href: routes.tiposPolizas.index(activa.id), icon: BookOpen },
                   { label: 'Pólizas', href: routes.polizas.index(activa.id), icon: FileText },
                   { label: 'Reportes', href: routes.reportes.index(activa.id), icon: BarChart3 },
+                  ...(activa.rol === 'propietario' ? [{ label: 'Accesos', href: routes.accesos.index(activa.id), icon: Users }] : []),
               ]
             : [],
     };
@@ -40,7 +44,9 @@ function NavLink({ item, active, onNavigate }: { item: NavItem; active: boolean;
             aria-current={active ? 'page' : undefined}
             className={cn(
                 'flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition',
-                active ? 'bg-white/10 font-medium text-white' : 'text-slate-300 hover:bg-white/5 hover:text-white',
+                active
+                    ? 'bg-sidebar-accent font-medium text-sidebar-accent-foreground'
+                    : 'text-sidebar-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground',
             )}
         >
             <Icon className="size-4" aria-hidden /> {item.label}
@@ -56,8 +62,8 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         match ? match.test(url) : url === href || url.startsWith(`${href}/`) || url.startsWith(`${href}?`);
 
     return (
-        <nav className="flex h-full flex-col gap-6 bg-sidebar p-4" aria-label="Navegación principal">
-            <Link href={routes.dashboard()} className="px-3 text-lg font-bold tracking-tight text-white">
+        <nav className="flex h-full flex-col gap-6 border-r border-sidebar-border bg-sidebar p-4" aria-label="Navegación principal">
+            <Link href={routes.dashboard()} className="px-3 text-lg font-bold tracking-tight text-sidebar-accent-foreground">
                 {props.appName}
             </Link>
 
@@ -71,7 +77,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
 
             {activa && (
                 <div>
-                    <p className="mb-2 truncate px-3 text-xs font-semibold uppercase tracking-wider text-slate-400">{activa.nombre}</p>
+                    <p className="mb-2 truncate px-3 text-xs font-semibold uppercase tracking-wider text-sidebar-muted">{activa.nombre}</p>
                     <ul className="space-y-1">
                         {nav.empresa.map((item) => (
                             <li key={item.href}>
@@ -86,7 +92,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                 href={routes.logout()}
                 method="post"
                 as="button"
-                className="mt-auto flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-red-300 hover:bg-white/5 hover:text-red-200"
+                className="mt-auto flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-destructive hover:bg-destructive/10"
             >
                 <LogOut className="size-4" aria-hidden /> Cerrar sesión
             </Link>

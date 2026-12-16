@@ -9,9 +9,22 @@ test('guests are sent to the login page', async ({ page }) => {
 test('wrong credentials show an error', async ({ page }) => {
     await page.goto('/login');
     await page.getByLabel('Correo electrónico').fill(ADMIN.email);
-    await page.getByLabel('Contraseña').fill('wrong-password');
+    await page.getByLabel('Contraseña', { exact: true }).fill('wrong-password');
     await page.getByRole('button', { name: 'Entrar' }).click();
     await expect(page.getByText('Credenciales incorrectas.')).toBeVisible();
+});
+
+test('sign-in and sign-up link to each other and passwords can be revealed', async ({ page }) => {
+    await page.goto('/login');
+    await page.getByRole('link', { name: 'Regístrate' }).click();
+    await expect(page.getByRole('heading', { name: 'Crear cuenta' })).toBeVisible();
+    await page.getByRole('link', { name: 'Inicia sesión' }).click();
+    await expect(page.getByRole('heading', { name: 'Iniciar sesión' })).toBeVisible();
+
+    const password = page.getByLabel('Contraseña', { exact: true });
+    await expect(password).toHaveAttribute('type', 'password');
+    await page.getByRole('button', { name: 'Mostrar contraseña' }).click();
+    await expect(password).toHaveAttribute('type', 'text');
 });
 
 test('a new user can register and then sign in', async ({ page }) => {

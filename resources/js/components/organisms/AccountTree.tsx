@@ -22,7 +22,7 @@ function buildTree(cuentas: Cuenta[]): Node[] {
     return roots;
 }
 
-function Row({ node, depth, empresaId }: { node: Node; depth: number; empresaId: number }) {
+function Row({ node, depth, empresaId, editable }: { node: Node; depth: number; empresaId: number; editable: boolean }) {
     const [open, setOpen] = useState(depth === 0);
     const hasChildren = node.children.length > 0;
     const saldo = fromCents(toCents(node.cargo) - toCents(node.haber));
@@ -50,19 +50,21 @@ function Row({ node, depth, empresaId }: { node: Node; depth: number; empresaId:
                 <Money value={node.cargo} className="hidden text-right md:block" />
                 <Money value={node.haber} className="hidden text-right md:block" />
                 <Money value={saldo} className="text-right font-medium" />
-                <div className="flex justify-end gap-1">
-                    <ButtonLink href={routes.cuentas.edit(empresaId, node.id)} variant="ghost" size="icon-sm" aria-label={`Editar ${node.nombre}`}>
-                        <Pencil />
-                    </ButtonLink>
-                    <DeleteButton url={routes.cuentas.show(empresaId, node.id)} subject={`la cuenta ${node.numero} ${node.nombre}`} />
-                </div>
+                {editable && (
+                    <div className="flex justify-end gap-1">
+                        <ButtonLink href={routes.cuentas.edit(empresaId, node.id)} variant="ghost" size="icon-sm" aria-label={`Editar ${node.nombre}`}>
+                            <Pencil />
+                        </ButtonLink>
+                        <DeleteButton url={routes.cuentas.show(empresaId, node.id)} subject={`la cuenta ${node.numero} ${node.nombre}`} />
+                    </div>
+                )}
             </div>
-            {open && node.children.map((child) => <Row key={child.id} node={child} depth={depth + 1} empresaId={empresaId} />)}
+            {open && node.children.map((child) => <Row key={child.id} node={child} depth={depth + 1} empresaId={empresaId} editable={editable} />)}
         </>
     );
 }
 
-export function AccountTree({ cuentas, empresaId }: { cuentas: Cuenta[]; empresaId: number }) {
+export function AccountTree({ cuentas, empresaId, editable }: { cuentas: Cuenta[]; empresaId: number; editable: boolean }) {
     const tree = useMemo(() => buildTree(cuentas), [cuentas]);
 
     return (
@@ -72,12 +74,12 @@ export function AccountTree({ cuentas, empresaId }: { cuentas: Cuenta[]; empresa
                 <span className="text-right">Cargos</span>
                 <span className="text-right">Abonos</span>
                 <span className="text-right">Saldo</span>
-                <span className="w-20" />
+                {editable && <span className="w-20" />}
             </div>
             {tree.length === 0 ? (
                 <EmptyState title="Esta empresa no tiene cuentas." />
             ) : (
-                tree.map((node) => <Row key={node.id} node={node} depth={0} empresaId={empresaId} />)
+                tree.map((node) => <Row key={node.id} node={node} depth={0} empresaId={empresaId} editable={editable} />)
             )}
         </Card>
     );

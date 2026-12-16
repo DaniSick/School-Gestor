@@ -3,8 +3,10 @@ package dev.ledgerflow.core.empresa.adapter.in.web;
 import dev.ledgerflow.core.empresa.application.port.in.ManageEmpresas;
 import dev.ledgerflow.core.empresa.domain.EmpresaOption;
 import dev.ledgerflow.core.shared.adapter.in.web.PageResponse;
+import dev.ledgerflow.core.shared.domain.EmpresaScope;
 import dev.ledgerflow.core.shared.domain.PageRequest;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -37,15 +39,19 @@ public class EmpresaController {
     @GetMapping
     @Operation(operationId = "listEmpresas", summary = "List companies ordered by nombre")
     public PageResponse<EmpresaView> list(@RequestParam(defaultValue = "1") int page,
-                                          @RequestParam(defaultValue = "20") int size) {
+                                          @RequestParam(defaultValue = "20") int size,
+                                          @Parameter(description = "Only these companies; empty for none, omitted for every one")
+                                          @RequestParam(required = false) List<Long> ids) {
         PageRequest request = new PageRequest(page, size);
-        return PageResponse.of(empresas.page(request), request, EmpresaView::of);
+        return PageResponse.of(empresas.page(EmpresaScope.ofNullable(ids), request), request, EmpresaView::of);
     }
 
     @GetMapping("/options")
-    @Operation(operationId = "listEmpresaOptions", summary = "Every company as id and nombre, ordered by nombre")
-    public List<EmpresaOption> options() {
-        return empresas.options();
+    @Operation(operationId = "listEmpresaOptions", summary = "Companies as id and nombre, ordered by nombre")
+    public List<EmpresaOption> options(
+            @Parameter(description = "Only these companies; empty for none, omitted for every one")
+            @RequestParam(required = false) List<Long> ids) {
+        return empresas.options(EmpresaScope.ofNullable(ids));
     }
 
     @GetMapping("/{empresaId}")

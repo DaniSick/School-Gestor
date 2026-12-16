@@ -16,7 +16,7 @@ class RecalculateBalances extends Command
     {
         $ids = $this->argument('empresa') !== null
             ? [(int) $this->argument('empresa')]
-            : array_column($companies->options(), 'id');
+            : array_column($companies->options(null), 'id');
 
         $failed = 0;
         foreach ($ids as $id) {

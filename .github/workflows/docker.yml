@@ -121,7 +121,7 @@ jobs:
           curl -fsS -o /dev/null -w 'login %{http_code}\n' http://localhost:8080/login
           # Accounting core reachable from the app with the shared token, through the internal network only
           docker compose --env-file ci.env $FILES exec -T app php artisan tinker --execute='
-            $ids = array_column(app(App\Ledger\Contracts\Companies::class)->options(), "id");
+            $ids = array_column(app(App\Ledger\Contracts\Companies::class)->options(null), "id");
             if (count($ids) !== 2) { throw new RuntimeException("unexpected seed"); }
             $r = app(App\Ledger\Contracts\Reports::class)->trialBalance($ids[0], now()->startOfYear()->toDateString(), now()->toDateString(), true);
             if (! isset($r["cuentas"])) { throw new RuntimeException("bad report"); }

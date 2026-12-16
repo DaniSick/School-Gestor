@@ -2,7 +2,7 @@ import { usePage } from '@inertiajs/react';
 import { Menu } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Button, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/atoms';
-import { FlashToaster } from '@/components/molecules';
+import { FlashToaster, ThemeSwitcher } from '@/components/molecules';
 import { CompanySwitcher, Sidebar } from '@/components/organisms';
 import type { SharedProps } from '@/types';
 
@@ -33,7 +33,10 @@ export function AppLayout({ children }: { children: ReactNode }) {
                     </SheetContent>
                 </Sheet>
                 <CompanySwitcher />
-                <span className="ml-auto hidden truncate text-sm text-muted-foreground md:block">{auth.user?.email}</span>
+                <div className="ml-auto flex min-w-0 items-center gap-3">
+                    <span className="hidden truncate text-sm text-muted-foreground md:block">{auth.user?.email}</span>
+                    <ThemeSwitcher />
+                </div>
             </header>
 
             <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">{children}</main>

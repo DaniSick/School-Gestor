@@ -4,13 +4,21 @@
 @source '../views';
 @source '../js';
 
-/* Light theme only; dark variants apply when an ancestor has .dark, not from the OS preference. */
-@custom-variant dark (&:is(.dark *));
+/* `dark:` utilities follow the chosen theme, not the OS preference. */
+@custom-variant dark (&:is([data-theme='oscuro'] *));
 
-/* Design tokens. Components use these roles (bg-primary, text-muted-foreground…), never raw palette colors. */
-:root {
+/*
+ * Design tokens. Components use these roles (bg-primary, text-muted-foreground…), never raw palette colors.
+ * A theme is one block below plus its entry in resources/js/lib/themes.ts. Any element can carry `data-theme`,
+ * so a theme can be previewed inside another one (ThemeSwatch).
+ */
+
+/* Lúcido (default): white surfaces, clear blue. */
+:root,
+[data-theme='lucido'] {
+    color-scheme: light;
     --radius: 0.625rem;
-    --background: oklch(0.985 0.002 247.8);
+    --background: oklch(0.985 0.004 240);
     --foreground: oklch(0.21 0.034 264.7);
     --card: oklch(1 0 0);
     --card-foreground: var(--foreground);
@@ -25,12 +33,96 @@
     --accent: oklch(0.95 0.015 262);
     --accent-foreground: oklch(0.279 0.041 260);
     --destructive: oklch(0.55 0.22 27.3);
+    --destructive-foreground: oklch(0.985 0.005 27);
     --success: oklch(0.48 0.12 160);
     --warning: oklch(0.5 0.12 65);
     --border: oklch(0.915 0.013 255.5);
     --input: oklch(0.87 0.02 255);
     --ring: oklch(0.62 0.18 264);
-    --sidebar: #0d1b2a;
+    --overlay: oklch(0.21 0.034 264.7 / 45%);
+    --sidebar: oklch(1 0 0);
+    --sidebar-foreground: oklch(0.4 0.035 260);
+    --sidebar-muted: oklch(0.5 0.035 257);
+    --sidebar-accent: oklch(0.945 0.025 262);
+    --sidebar-accent-foreground: oklch(0.43 0.2 266);
+    --sidebar-border: var(--border);
+    --hero-from: oklch(0.995 0.005 230);
+    --hero-to: oklch(0.89 0.06 250);
+    --hero-foreground: var(--foreground);
+}
+
+/* Moderno: pastel violet surfaces, rounder corners. Primary is deeper so links and buttons stay readable. */
+[data-theme='moderno'] {
+    color-scheme: light;
+    --radius: 0.875rem;
+    --background: oklch(0.968 0.016 300);
+    --foreground: oklch(0.27 0.065 295);
+    --card: oklch(0.995 0.004 300);
+    --card-foreground: var(--foreground);
+    --popover: oklch(0.995 0.004 300);
+    --popover-foreground: var(--foreground);
+    --primary: oklch(0.52 0.17 296);
+    --primary-foreground: oklch(0.99 0.006 300);
+    --secondary: oklch(0.925 0.038 300);
+    --secondary-foreground: oklch(0.34 0.09 295);
+    --muted: oklch(0.95 0.022 300);
+    --muted-foreground: oklch(0.48 0.06 297);
+    --accent: oklch(0.925 0.042 303);
+    --accent-foreground: oklch(0.34 0.09 295);
+    --destructive: oklch(0.5 0.19 15);
+    --destructive-foreground: oklch(0.99 0.006 15);
+    --success: oklch(0.46 0.1 165);
+    --warning: oklch(0.49 0.11 60);
+    --border: oklch(0.895 0.032 300);
+    --input: oklch(0.83 0.05 300);
+    --ring: oklch(0.65 0.15 297);
+    --overlay: oklch(0.27 0.065 295 / 45%);
+    --sidebar: oklch(0.905 0.052 300);
+    --sidebar-foreground: oklch(0.37 0.085 295);
+    --sidebar-muted: oklch(0.45 0.08 296);
+    --sidebar-accent: oklch(0.975 0.014 300);
+    --sidebar-accent-foreground: oklch(0.42 0.16 296);
+    --sidebar-border: oklch(0.86 0.06 300);
+    --hero-from: oklch(0.93 0.04 320);
+    --hero-to: oklch(0.8 0.1 293);
+    --hero-foreground: var(--foreground);
+}
+
+/* Oscuro: ink-blue surfaces; colored roles are light, with dark text on top. */
+[data-theme='oscuro'] {
+    color-scheme: dark;
+    --radius: 0.625rem;
+    --background: oklch(0.175 0.02 255);
+    --foreground: oklch(0.94 0.01 250);
+    --card: oklch(0.215 0.024 255);
+    --card-foreground: var(--foreground);
+    --popover: oklch(0.24 0.026 255);
+    --popover-foreground: var(--foreground);
+    --primary: oklch(0.73 0.13 258);
+    --primary-foreground: oklch(0.17 0.03 258);
+    --secondary: oklch(0.3 0.028 255);
+    --secondary-foreground: oklch(0.94 0.01 250);
+    --muted: oklch(0.265 0.024 255);
+    --muted-foreground: oklch(0.73 0.025 253);
+    --accent: oklch(0.32 0.035 257);
+    --accent-foreground: oklch(0.96 0.01 250);
+    --destructive: oklch(0.73 0.15 22);
+    --destructive-foreground: oklch(0.18 0.04 22);
+    --success: oklch(0.79 0.13 160);
+    --warning: oklch(0.83 0.12 80);
+    --border: oklch(0.315 0.025 255);
+    --input: oklch(0.42 0.03 255);
+    --ring: oklch(0.65 0.14 258);
+    --overlay: oklch(0.08 0.01 255 / 70%);
+    --sidebar: oklch(0.145 0.02 255);
+    --sidebar-foreground: oklch(0.79 0.02 253);
+    --sidebar-muted: oklch(0.66 0.025 253);
+    --sidebar-accent: oklch(0.27 0.035 257);
+    --sidebar-accent-foreground: oklch(0.96 0.01 250);
+    --sidebar-border: oklch(0.26 0.023 255);
+    --hero-from: oklch(0.145 0.02 255);
+    --hero-to: oklch(0.31 0.085 262);
+    --hero-foreground: var(--foreground);
 }
 
 @theme inline {
@@ -54,12 +146,22 @@
     --color-accent: var(--accent);
     --color-accent-foreground: var(--accent-foreground);
     --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
     --color-success: var(--success);
     --color-warning: var(--warning);
     --color-border: var(--border);
     --color-input: var(--input);
     --color-ring: var(--ring);
+    --color-overlay: var(--overlay);
     --color-sidebar: var(--sidebar);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar-muted: var(--sidebar-muted);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-hero-from: var(--hero-from);
+    --color-hero-to: var(--hero-to);
+    --color-hero-foreground: var(--hero-foreground);
 }
 
 @layer base {
@@ -81,4 +183,41 @@
     [role='button']:not(:disabled) {
         cursor: pointer;
     }
+}
+
+/* Direct children enter one after another. Put it on the element whose children are the steps. */
+@utility stagger {
+    & > * {
+        animation: rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation-delay: calc(var(--step, 9) * 45ms + 80ms);
+    }
+    & > :nth-child(1) { --step: 0; }
+    & > :nth-child(2) { --step: 1; }
+    & > :nth-child(3) { --step: 2; }
+    & > :nth-child(4) { --step: 3; }
+    & > :nth-child(5) { --step: 4; }
+    & > :nth-child(6) { --step: 5; }
+    & > :nth-child(7) { --step: 6; }
+    & > :nth-child(8) { --step: 7; }
+    & > :nth-child(9) { --step: 8; }
+
+    @media (prefers-reduced-motion: reduce) {
+        & > * { animation: none; }
+    }
+}
+
+@keyframes rise {
+    from {
+        opacity: 0;
+        transform: translateY(0.75rem);
+    }
+}
+
+/* Ruled ledger paper, drawn with the current text color. */
+@utility bg-ledger {
+    background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0 2.4375rem,
+        color-mix(in oklab, currentColor 9%, transparent) 2.4375rem 2.5rem
+    );
 }

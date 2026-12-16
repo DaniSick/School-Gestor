@@ -6,6 +6,8 @@ import dev.ledgerflow.core.report.domain.DateRange;
 import dev.ledgerflow.core.report.domain.Diario;
 import dev.ledgerflow.core.report.domain.ReportEmpresa;
 import dev.ledgerflow.core.report.domain.Stats;
+import dev.ledgerflow.core.shared.adapter.out.persistence.ScopeSql;
+import dev.ledgerflow.core.shared.domain.EmpresaScope;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -81,10 +83,11 @@ class JdbcReportRepository implements ReportRepository {
             ORDER BY l.contenedor_poliza_id, l.id
             """;
 
+    /** Takes the scope condition on the empresa id, then twice on empresa_id. */
     private static final String STATS = """
-            SELECT (SELECT COUNT(*) FROM empresas) AS empresas,
-                   (SELECT COUNT(*) FROM cuentas) AS cuentas,
-                   (SELECT COUNT(*) FROM contenedores_polizas) AS polizas
+            SELECT (SELECT COUNT(*) FROM empresas WHERE %1$s) AS empresas,
+                   (SELECT COUNT(*) FROM cuentas WHERE %2$s) AS cuentas,
+                   (SELECT COUNT(*) FROM contenedores_polizas WHERE %2$s) AS polizas
             """;
 
     private final JdbcClient jdbc;
@@ -156,8 +159,9 @@ class JdbcReportRepository implements ReportRepository {
     }
 
     @Override
-    public Stats stats() {
-        return jdbc.sql(STATS)
+    public Stats stats(EmpresaScope scope) {
+        return jdbc.sql(STATS.formatted(ScopeSql.condition(scope, "id"), ScopeSql.condition(scope, "empresa_id")))
+                .param(ScopeSql.PARAM, scope.ids())
                 .query((rs, n) -> new Stats(rs.getLong("empresas"), rs.getLong("cuentas"), rs.getLong("polizas")))
                 .single();
     }

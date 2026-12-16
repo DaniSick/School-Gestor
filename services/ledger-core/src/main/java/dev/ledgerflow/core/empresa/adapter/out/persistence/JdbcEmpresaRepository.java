@@ -5,7 +5,9 @@ import dev.ledgerflow.core.empresa.domain.Empresa;
 import dev.ledgerflow.core.empresa.domain.EmpresaData;
 import dev.ledgerflow.core.empresa.domain.EmpresaOption;
 import dev.ledgerflow.core.empresa.domain.Rfc;
+import dev.ledgerflow.core.shared.adapter.out.persistence.ScopeSql;
 import dev.ledgerflow.core.shared.adapter.out.persistence.Timestamps;
+import dev.ledgerflow.core.shared.domain.EmpresaScope;
 import dev.ledgerflow.core.shared.domain.Page;
 import dev.ledgerflow.core.shared.domain.PageRequest;
 import java.sql.ResultSet;
@@ -47,18 +49,23 @@ class JdbcEmpresaRepository implements EmpresaRepository {
     }
 
     @Override
-    public Page<Empresa> page(PageRequest page) {
-        List<Empresa> items = jdbc.sql(SELECT + "ORDER BY nombre, id LIMIT :size OFFSET :offset")
+    public Page<Empresa> page(EmpresaScope scope, PageRequest page) {
+        String where = "WHERE " + ScopeSql.condition(scope, "id") + " ";
+        List<Empresa> items = jdbc.sql(SELECT + where + "ORDER BY nombre, id LIMIT :size OFFSET :offset")
+                .param(ScopeSql.PARAM, scope.ids())
                 .param("size", page.size())
                 .param("offset", page.offset())
                 .query(JdbcEmpresaRepository::map)
                 .list();
-        return new Page<>(items, jdbc.sql("SELECT COUNT(*) FROM empresas").query(Long.class).single());
+        return new Page<>(items, jdbc.sql("SELECT COUNT(*) FROM empresas " + where)
+                .param(ScopeSql.PARAM, scope.ids())
+                .query(Long.class).single());
     }
 
     @Override
-    public List<EmpresaOption> options() {
-        return jdbc.sql("SELECT id, nombre FROM empresas ORDER BY nombre, id")
+    public List<EmpresaOption> options(EmpresaScope scope) {
+        return jdbc.sql("SELECT id, nombre FROM empresas WHERE " + ScopeSql.condition(scope, "id") + " ORDER BY nombre, id")
+                .param(ScopeSql.PARAM, scope.ids())
                 .query((rs, n) -> new EmpresaOption(rs.getLong("id"), rs.getString("nombre")))
                 .list();
     }
