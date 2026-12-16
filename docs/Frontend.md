@@ -8,14 +8,14 @@ Stack: React 19, TypeScript (strict), Inertia.js 3, shadcn/ui on Radix, Tailwind
 resources/js/
 ├── app.tsx                 Inertia bootstrap; picks the layout by page name
 ├── components/
-│   ├── atoms/              shadcn/ui components, plus ButtonLink, Money and ThemeSwatch
+│   ├── atoms/              shadcn/ui components, plus ButtonLink, Money, BalanceScale and ThemeSwatch
 │   ├── molecules/          Small compositions of atoms
-│   │                       FormField, OptionSelect, Combobox, CheckboxField, DeleteButton, Pagination, FlashToaster, ThemeSwitcher…
+│   │                       FormField, OptionSelect, Combobox, CheckboxField, DeleteButton, Pagination, FlashToaster, PasswordInput, ThemeSwitcher…
 │   ├── organisms/          Feature-level blocks
-│   │                       DataTable, AccountTree, JournalLinesEditor, ReportFilters, Sidebar, CompanySwitcher
+│   │                       DataTable, AccountTree, JournalLinesEditor, ReportFilters, Sidebar, CompanySwitcher, AuthForm, AuthShowcase
 │   └── templates/          Page shells: AppLayout, AuthLayout
 ├── pages/                  One file per Inertia page (= controller render name)
-├── hooks/                  useEmpresaActiva (active company resolution), useTheme (visual theme)
+├── hooks/                  useEmpresaActiva (active company resolution), useTheme (visual theme), useAuthForm (sign-in and sign-up)
 ├── lib/                    routes.ts (URL builders), format.ts (money/dates), themes.ts (available themes)
 └── types/                  Accounting data (as the Java API returns it) and shared props
 ```
@@ -58,6 +58,13 @@ Rules:
 
 Layouts are persistent and chosen centrally in `app.tsx`: pages under `Auth/` use `AuthLayout`, the
 rest `AppLayout`. Pages stay layout-agnostic.
+
+### Signed-out screens
+
+`Login` and `Register` only declare their fields. `useAuthForm` binds, sends, clears passwords and shakes a rejected
+form; `AuthForm` draws the heading, fields, button and link to the other screen. `AuthLayout` persists between both, so
+its halves slide across, and `AuthShowcase` plays once how an entry balances. With reduced motion everything appears in
+its final state. The `stagger` utility in `app.css` makes the children of an element enter one after another.
 
 ## Active company
 

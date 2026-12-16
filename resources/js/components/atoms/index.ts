@@ -1,5 +1,6 @@
 export * from './alert-dialog';
 export * from './badge';
+export * from './balance-scale';
 export * from './button';
 export * from './button-link';
 export * from './card';

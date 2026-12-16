@@ -184,3 +184,40 @@
         cursor: pointer;
     }
 }
+
+/* Direct children enter one after another. Put it on the element whose children are the steps. */
+@utility stagger {
+    & > * {
+        animation: rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation-delay: calc(var(--step, 9) * 45ms + 80ms);
+    }
+    & > :nth-child(1) { --step: 0; }
+    & > :nth-child(2) { --step: 1; }
+    & > :nth-child(3) { --step: 2; }
+    & > :nth-child(4) { --step: 3; }
+    & > :nth-child(5) { --step: 4; }
+    & > :nth-child(6) { --step: 5; }
+    & > :nth-child(7) { --step: 6; }
+    & > :nth-child(8) { --step: 7; }
+    & > :nth-child(9) { --step: 8; }
+
+    @media (prefers-reduced-motion: reduce) {
+        & > * { animation: none; }
+    }
+}
+
+@keyframes rise {
+    from {
+        opacity: 0;
+        transform: translateY(0.75rem);
+    }
+}
+
+/* Ruled ledger paper, drawn with the current text color. */
+@utility bg-ledger {
+    background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0 2.4375rem,
+        color-mix(in oklab, currentColor 9%, transparent) 2.4375rem 2.5rem
+    );
+}

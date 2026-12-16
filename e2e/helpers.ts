@@ -5,7 +5,7 @@ export const ADMIN = { email: 'admin@example.com', password: 'password' };
 export async function login(page: Page, email = ADMIN.email, password = ADMIN.password) {
     await page.goto('/login');
     await page.getByLabel('Correo electrónico').fill(email);
-    await page.getByLabel('Contraseña').fill(password);
+    await page.getByLabel('Contraseña', { exact: true }).fill(password);
     await page.getByRole('button', { name: 'Entrar' }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
 }

@@ -8,4 +8,5 @@ export * from './FormField';
 export * from './OptionSelect';
 export * from './PageHeader';
 export * from './Pagination';
+export * from './PasswordInput';
 export * from './ThemeSwitcher';
