@@ -4,6 +4,8 @@ All notable changes. Format based on [Keep a Changelog](https://keepachangelog.c
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-16
+
 ### Security
 - **Companies are private.** Until now any registered user could read, edit and delete every company. Each user now sees
   only the companies they own or were given access to, with a role per company: Propietario, Contador or Consulta.
@@ -20,6 +22,7 @@ All notable changes. Format based on [Keep a Changelog](https://keepachangelog.c
 - Redesigned sign-in and sign-up with an animated illustration, shared form components and a button to show passwords.
 
 ### Fixed
+- Symfony 8.2.2 and a FrankenPHP rebuild for security advisories published on 2026-12-16.
 - The chart of accounts shows balances on small screens.
 
 ## [0.3.0] - 2026-12-15
