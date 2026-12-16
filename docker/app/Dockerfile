@@ -2,7 +2,8 @@
 # LedgerFlow web image: FrankenPHP (Caddy + PHP 8.4) serving Laravel.
 # The same image runs the web server, the queue worker and the scheduler (see compose.yaml).
 
-ARG PHP_IMAGE=dunglas/frankenphp:1-php8.4-alpine
+ARG PHP_IMAGE=dunglas/frankenphp:1.14.1-php8.4-alpine
+ARG PHP_BUILDER_IMAGE=dunglas/frankenphp:1.14.1-builder-php8.4-alpine
 
 ############################
 # 1) PHP dependencies
@@ -28,9 +29,26 @@ COPY resources ./resources
 RUN pnpm build
 
 ############################
-# 3) Runtime
+# 3) FrankenPHP binary
+############################
+# Temporary: 1.14.1 ships golang.org/x/net 0.63, with CVE-2026-97044 and CVE-2026-97047. This rebuilds the same source,
+# as its own alpine.Dockerfile does, with the fixed library. Once a release includes x/net 0.64 or later, remove this
+# stage and its COPY below, and go back to the `1-php8.4-alpine` tag.
+FROM ${PHP_BUILDER_IMAGE} AS frankenphp
+WORKDIR /go/src/app/caddy
+RUN go get golang.org/x/net@v0.64.0
+WORKDIR /go/src/app/caddy/frankenphp
+RUN GOBIN=/out ../../go.sh install -buildvcs=false -ldflags "-w -s -extldflags '-Wl,-z,stack-size=0x80000' \
+        -X 'github.com/caddyserver/caddy/v2.CustomVersion=FrankenPHP v1.14.1 PHP $PHP_VERSION Caddy' \
+        -X 'github.com/caddyserver/caddy/v2.CustomBinaryName=frankenphp' \
+        -X 'github.com/caddyserver/caddy/v2/modules/caddyhttp.ServerHeader=FrankenPHP Caddy'"
+
+############################
+# 4) Runtime
 ############################
 FROM ${PHP_IMAGE} AS runtime
+
+COPY --from=frankenphp /out/frankenphp /usr/local/bin/frankenphp
 
 RUN install-php-extensions pdo_pgsql pdo_mysql redis opcache intl zip bcmath pcntl \
     && apk upgrade --no-cache \
