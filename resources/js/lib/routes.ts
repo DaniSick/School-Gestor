@@ -10,6 +10,16 @@ export const routes = {
     login: () => '/login',
     register: () => '/register',
     logout: () => '/logout',
+    usuarios: {
+        index: () => '/usuarios',
+        create: () => '/usuarios/create',
+        show: (id: Id) => `/usuarios/${id}`,
+        edit: (id: Id) => `/usuarios/${id}/edit`,
+    },
+    accesos: {
+        index: (e: Id) => `${empresa(e)}/accesos`,
+        show: (e: Id, usuario: Id) => `${empresa(e)}/accesos/${usuario}`,
+    },
     empresas: {
         index: () => '/empresas',
         create: () => '/empresas/create',

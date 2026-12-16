@@ -3,12 +3,14 @@ import { Pencil, Plus } from 'lucide-react';
 import { Badge, ButtonLink, Money } from '@/components/atoms';
 import { PageHeader, Pagination } from '@/components/molecules';
 import { DataTable } from '@/components/organisms';
+import { usePermisos } from '@/hooks/usePermisos';
 import { formatDate } from '@/lib/format';
 import { routes } from '@/lib/routes';
 import type { EmpresaRef, Paginated, Poliza } from '@/types';
 
 export default function PolizasIndex({ empresa, polizas }: { empresa: EmpresaRef; polizas: Paginated<Poliza> }) {
-    const nueva = (
+    const editable = usePermisos().puedeEditar(empresa.id);
+    const nueva = editable && (
         <ButtonLink href={routes.polizas.create(empresa.id)}>
             <Plus className="size-4" /> Nueva póliza
         </ButtonLink>
@@ -37,15 +39,19 @@ export default function PolizasIndex({ empresa, polizas }: { empresa: EmpresaRef
                     },
                     { header: 'Cargos', align: 'right', cell: (p) => <Money value={p.totalCargos} /> },
                     { header: 'Abonos', align: 'right', cell: (p) => <Money value={p.totalAbonos} /> },
-                    {
-                        header: 'Acciones',
-                        align: 'right',
-                        cell: (p) => (
-                            <ButtonLink href={routes.polizas.edit(empresa.id, p.id)} variant="ghost" size="sm">
-                                <Pencil className="size-4" /> Editar
-                            </ButtonLink>
-                        ),
-                    },
+                    ...(editable
+                        ? [
+                              {
+                                  header: 'Acciones',
+                                  align: 'right' as const,
+                                  cell: (p: Poliza) => (
+                                      <ButtonLink href={routes.polizas.edit(empresa.id, p.id)} variant="ghost" size="sm">
+                                          <Pencil className="size-4" /> Editar
+                                      </ButtonLink>
+                                  ),
+                              },
+                          ]
+                        : []),
                 ]}
             />
         </>

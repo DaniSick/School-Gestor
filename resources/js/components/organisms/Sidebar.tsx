@@ -1,8 +1,9 @@
 import { Link, usePage } from '@inertiajs/react';
 import { cn } from 'cn';
-import { BarChart3, BookOpen, Building2, FileText, LayoutDashboard, ListTree, LogOut, type LucideIcon } from 'lucide-react';
+import { BarChart3, BookOpen, Building2, FileText, LayoutDashboard, ListTree, LogOut, UserCog, Users, type LucideIcon } from 'lucide-react';
 import { useEmpresaActiva } from '@/hooks/useEmpresaActiva';
 import { routes } from '@/lib/routes';
+import type { SharedProps } from '@/types';
 
 interface NavItem {
     label: string;
@@ -14,11 +15,13 @@ interface NavItem {
 
 function useNavigation(): { general: NavItem[]; empresa: NavItem[] } {
     const { activa } = useEmpresaActiva();
+    const { auth } = usePage<SharedProps>().props;
 
     return {
         general: [
             { label: 'Inicio', href: routes.dashboard(), icon: LayoutDashboard },
             { label: 'Empresas', href: routes.empresas.index(), icon: Building2, match: /^\/empresas(\/create|\/\d+\/edit)?(\?|$)/ },
+            ...(auth.user?.superAdmin ? [{ label: 'Usuarios', href: routes.usuarios.index(), icon: UserCog }] : []),
         ],
         empresa: activa
             ? [
@@ -26,6 +29,7 @@ function useNavigation(): { general: NavItem[]; empresa: NavItem[] } {
                   { label: 'Tipos de póliza', href: routes.tiposPolizas.index(activa.id), icon: BookOpen },
                   { label: 'Pólizas', href: routes.polizas.index(activa.id), icon: FileText },
                   { label: 'Reportes', href: routes.reportes.index(activa.id), icon: BarChart3 },
+                  ...(activa.rol === 'propietario' ? [{ label: 'Accesos', href: routes.accesos.index(activa.id), icon: Users }] : []),
               ]
             : [],
     };

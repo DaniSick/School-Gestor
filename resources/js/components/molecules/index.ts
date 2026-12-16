@@ -1,5 +1,6 @@
 export * from './CheckboxField';
 export * from './Combobox';
+export * from './ConfirmButton';
 export * from './DeleteButton';
 export * from './EmptyState';
 export * from './FlashToaster';

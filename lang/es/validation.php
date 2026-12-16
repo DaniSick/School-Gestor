@@ -13,6 +13,7 @@ return [
     'exists' => 'El valor seleccionado en :attribute no es válido.',
     'in' => 'El valor seleccionado en :attribute no es válido.',
     'integer' => 'El campo :attribute debe ser un número entero.',
+    'enum' => 'El valor seleccionado para :attribute no es válido.',
     'lowercase' => 'El campo :attribute debe estar en minúsculas.',
     'max' => [
         'array' => 'El campo :attribute no puede tener más de :max elementos.',
@@ -37,6 +38,9 @@ return [
         'email' => 'correo electrónico',
         'password' => 'contraseña',
         'curp' => 'CURP',
+        'rol' => 'rol',
+        'super_admin' => 'súper admin',
+        'activo' => 'estado',
         'rfc' => 'RFC',
         'razon_social' => 'razón social',
         'direccion' => 'dirección',

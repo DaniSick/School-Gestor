@@ -17,7 +17,7 @@ export const uid = () => `${Date.now().toString(36)}${Math.floor(Math.random() *
 export const rfc = () => `EEE${String(Math.floor(Math.random() * 1e6)).padStart(6, '0')}A${Math.floor(Math.random() * 90 + 10)}`;
 
 /** Picks an option of a select or searchable combobox by its accessible name. */
-export async function choose(page: Page, field: string, option: string | RegExp) {
+export async function choose(page: Page, field: string | RegExp, option: string | RegExp) {
     await page.getByRole('combobox', { name: field }).click();
     await page.getByRole('option', { name: option }).first().click();
 }

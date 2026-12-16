@@ -15,8 +15,8 @@ resources/js/
 │   │                       DataTable, AccountTree, JournalLinesEditor, ReportFilters, Sidebar, CompanySwitcher, AuthForm, AuthShowcase
 │   └── templates/          Page shells: AppLayout, AuthLayout
 ├── pages/                  One file per Inertia page (= controller render name)
-├── hooks/                  useEmpresaActiva (active company resolution), useTheme (visual theme), useAuthForm (sign-in and sign-up)
-├── lib/                    routes.ts (URL builders), format.ts (money/dates), themes.ts (available themes)
+├── hooks/                  useEmpresaActiva (active company resolution), useTheme (visual theme), useAuthForm (sign-in and sign-up), usePermisos (what a role may do)
+├── lib/                    routes.ts (URL builders), format.ts (money/dates), themes.ts (available themes), roles.ts (company roles)
 └── types/                  Accounting data (as the Java API returns it) and shared props
 ```
 

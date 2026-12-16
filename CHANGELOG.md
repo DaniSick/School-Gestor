@@ -4,7 +4,16 @@ All notable changes. Format based on [Keep a Changelog](https://keepachangelog.c
 
 ## [Unreleased]
 
+### Security
+- **Companies are private.** Until now any registered user could read, edit and delete every company. Each user now sees
+  only the companies they own or were given access to, with a role per company: Propietario, Contador or Consulta.
+  **Existing companies have no owner and users with `id_rol = 1` (such as the demo `admin@example.com`) become super
+  admins:** follow the upgrade steps in `docs/Deployment.md`.
+
 ### Added
+- Super admin with user management: create, edit, deactivate, set a password. `php artisan users:super-admin <email>`.
+- "Accesos" section where owners give, change and remove access to their company.
+- `ids` filter on the company listings and counters of `ledger-core`.
 - Design system on shadcn/ui and Radix: accessible selects, searchable account and company pickers, confirmation
   dialogs and toasts.
 - Three visual themes (Lúcido, Moderno and Oscuro) with a switcher in the top bar and on the sign-in pages.

@@ -8,11 +8,33 @@ export interface User {
     name: string;
     ap1: string;
     email: string;
+    superAdmin: boolean;
+}
+
+/** A user as the super admin manages it. */
+export interface Usuario extends User {
+    ap2: string;
+    activo: boolean;
+}
+
+export type RolEmpresa = 'propietario' | 'contador' | 'consulta';
+
+export interface Acceso {
+    usuarioId: number;
+    nombre: string;
+    email: string;
+    activo: boolean;
+    rol: RolEmpresa;
 }
 
 export interface EmpresaRef {
     id: number;
     nombre: string;
+}
+
+/** A company the signed-in user can open, with their role in it. */
+export interface EmpresaDisponible extends EmpresaRef {
+    rol: RolEmpresa;
 }
 
 export interface Empresa extends EmpresaRef {
@@ -85,6 +107,6 @@ export interface SharedProps {
     appName: string;
     auth: { user: User | null };
     flash: { success: string | null; error: string | null };
-    empresasDisponibles: EmpresaRef[];
+    empresasDisponibles: EmpresaDisponible[];
     [key: string]: unknown;
 }

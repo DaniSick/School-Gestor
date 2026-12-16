@@ -1,5 +1,5 @@
 import { usePage } from '@inertiajs/react';
-import type { EmpresaRef, SharedProps } from '@/types';
+import type { EmpresaDisponible, SharedProps } from '@/types';
 
 const STORAGE_KEY = 'ledgerflow.empresa';
 
@@ -7,7 +7,7 @@ const STORAGE_KEY = 'ledgerflow.empresa';
  * Resolves the "active company": the one in the current URL, else the last chosen one,
  * else the first available. Company-scoped navigation is built from it.
  */
-export function useEmpresaActiva(): { activa: EmpresaRef | null; empresas: EmpresaRef[]; recordar: (id: number) => void } {
+export function useEmpresaActiva(): { activa: EmpresaDisponible | null; empresas: EmpresaDisponible[]; recordar: (id: number) => void } {
     const { url, props } = usePage<SharedProps>();
     const empresas = props.empresasDisponibles ?? [];
 
