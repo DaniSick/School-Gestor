@@ -7,6 +7,8 @@ All notable changes. Format based on [Keep a Changelog](https://keepachangelog.c
 ### Added
 - Design system on shadcn/ui and Radix: accessible selects, searchable account and company pickers, confirmation
   dialogs and toasts.
+- Three visual themes (Lúcido, Moderno and Oscuro) with a switcher in the top bar and on the sign-in pages.
+- Redesigned sign-in and sign-up with an animated illustration, shared form components and a button to show passwords.
 
 ### Fixed
 - The chart of accounts shows balances on small screens.

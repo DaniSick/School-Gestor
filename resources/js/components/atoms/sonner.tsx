@@ -7,10 +7,16 @@ import {
 } from "lucide-react"
 import { Toaster as Sonner, type ToasterProps } from "sonner"
 
+/** Tints a toast with a role color over the popover surface, so it follows the active theme. */
+const tone = (name: string, role: string) => ({
+  [`--${name}-bg`]: `color-mix(in oklab, var(${role}) 12%, var(--popover))`,
+  [`--${name}-border`]: `color-mix(in oklab, var(${role}) 35%, var(--popover))`,
+  [`--${name}-text`]: `var(${role})`,
+})
+
 const Toaster = ({ ...props }: ToasterProps) => {
   return (
     <Sonner
-      theme="light"
       className="toaster group"
       icons={{
         success: <CircleCheckIcon className="size-4" />,
@@ -25,6 +31,10 @@ const Toaster = ({ ...props }: ToasterProps) => {
           "--normal-text": "var(--popover-foreground)",
           "--normal-border": "var(--border)",
           "--border-radius": "var(--radius)",
+          ...tone("success", "--success"),
+          ...tone("error", "--destructive"),
+          ...tone("warning", "--warning"),
+          ...tone("info", "--primary"),
         } as React.CSSProperties
       }
       {...props}

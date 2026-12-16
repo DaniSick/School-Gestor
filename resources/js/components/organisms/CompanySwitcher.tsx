@@ -20,7 +20,7 @@ export function CompanySwitcher() {
     return (
         <Combobox
             aria-label="Empresa activa"
-            className="w-64 max-w-full"
+            className="w-64 min-w-0 shrink"
             searchPlaceholder="Buscar empresa…"
             value={activa ? String(activa.id) : ''}
             onChange={onChange}
