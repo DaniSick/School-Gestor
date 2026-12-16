@@ -8,15 +8,15 @@ Stack: React 19, TypeScript (strict), Inertia.js 3, shadcn/ui on Radix, Tailwind
 resources/js/
 ├── app.tsx                 Inertia bootstrap; picks the layout by page name
 ├── components/
-│   ├── atoms/              shadcn/ui components, plus ButtonLink and Money
+│   ├── atoms/              shadcn/ui components, plus ButtonLink, Money and ThemeSwatch
 │   ├── molecules/          Small compositions of atoms
-│   │                       FormField, OptionSelect, Combobox, CheckboxField, DeleteButton, Pagination, FlashToaster…
+│   │                       FormField, OptionSelect, Combobox, CheckboxField, DeleteButton, Pagination, FlashToaster, ThemeSwitcher…
 │   ├── organisms/          Feature-level blocks
 │   │                       DataTable, AccountTree, JournalLinesEditor, ReportFilters, Sidebar, CompanySwitcher
 │   └── templates/          Page shells: AppLayout, AuthLayout
 ├── pages/                  One file per Inertia page (= controller render name)
-├── hooks/                  useEmpresaActiva (active company resolution)
-├── lib/                    routes.ts (URL builders), format.ts (money/dates)
+├── hooks/                  useEmpresaActiva (active company resolution), useTheme (visual theme)
+├── lib/                    routes.ts (URL builders), format.ts (money/dates), themes.ts (available themes)
 └── types/                  Accounting data (as the Java API returns it) and shared props
 ```
 
@@ -39,6 +39,20 @@ Rules:
   accounts or companies.
 * **Feedback:** server messages appear as toasts. Errors stay until they are closed or the user moves to another page.
   Deleting always asks for confirmation through `DeleteButton`.
+
+## Themes
+
+| Theme | `data-theme` | Look |
+|---|---|---|
+| Lúcido (default) | `lucido` | White surfaces, clear blue |
+| Moderno | `moderno` | Pastel violet surfaces, rounder corners |
+| Oscuro | `oscuro` | Ink-blue dark surfaces |
+
+* The user picks one with `ThemeSwitcher` (top bar and sign-in pages). It is kept in this browser (localStorage), not in
+  the account, and an inline script in `app.blade.php` applies it before the first paint.
+* **Adding a theme:** one `[data-theme='…']` block in `app.css` with every token, plus an entry in `lib/themes.ts`.
+  Components need no changes. For another dark theme, also extend the `dark` variant in `app.css`.
+* Keep text at a contrast of 4.5:1 or more against its surface, also in badges and the sidebar.
 
 ## Layouts
 
