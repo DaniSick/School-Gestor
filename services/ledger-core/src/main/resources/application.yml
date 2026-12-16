@@ -25,6 +25,8 @@ spring:
 
 server:
   port: 8080
+  # Listings receive the ids of every company a user may see in the URL; the default 8 KB holds about 1,000.
+  max-http-request-header-size: 64KB
   shutdown: graceful
   error:
     include-stacktrace: never

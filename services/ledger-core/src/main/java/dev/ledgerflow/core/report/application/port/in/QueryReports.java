@@ -4,6 +4,7 @@ import dev.ledgerflow.core.report.domain.Balanza;
 import dev.ledgerflow.core.report.domain.DateRange;
 import dev.ledgerflow.core.report.domain.Diario;
 import dev.ledgerflow.core.report.domain.Stats;
+import dev.ledgerflow.core.shared.domain.EmpresaScope;
 
 public interface QueryReports {
 
@@ -12,5 +13,5 @@ public interface QueryReports {
 
     Diario diario(long empresaId, DateRange periodo);
 
-    Stats stats();
+    Stats stats(EmpresaScope scope);
 }

@@ -10,6 +10,7 @@ import dev.ledgerflow.core.report.domain.DateRange;
 import dev.ledgerflow.core.report.domain.Diario;
 import dev.ledgerflow.core.report.domain.ReportEmpresa;
 import dev.ledgerflow.core.report.domain.Stats;
+import dev.ledgerflow.core.shared.domain.EmpresaScope;
 import dev.ledgerflow.core.shared.domain.NotFoundException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -44,7 +45,7 @@ class ReportServiceTest {
         }
 
         @Override
-        public Stats stats() {
+        public Stats stats(EmpresaScope scope) {
             return new Stats(1, 2, 3);
         }
     }
@@ -80,7 +81,7 @@ class ReportServiceTest {
         Diario diario = reports.diario(1, ENERO);
         assertThat(diario.totalCargos()).isEqualByComparingTo("10");
         assertThat(diario.totalAbonos()).isEqualByComparingTo("10");
-        assertThat(reports.stats()).isEqualTo(new Stats(1, 2, 3));
+        assertThat(reports.stats(EmpresaScope.every())).isEqualTo(new Stats(1, 2, 3));
     }
 
     @Test

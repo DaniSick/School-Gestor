@@ -7,6 +7,7 @@ import dev.ledgerflow.core.report.domain.DateRange;
 import dev.ledgerflow.core.report.domain.Diario;
 import dev.ledgerflow.core.report.domain.ReportEmpresa;
 import dev.ledgerflow.core.report.domain.Stats;
+import dev.ledgerflow.core.shared.domain.EmpresaScope;
 import dev.ledgerflow.core.shared.domain.NotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -35,8 +36,8 @@ public class ReportService implements QueryReports {
     }
 
     @Override
-    public Stats stats() {
-        return repository.stats();
+    public Stats stats(EmpresaScope scope) {
+        return repository.stats(scope);
     }
 
     private ReportEmpresa requireEmpresa(long empresaId) {

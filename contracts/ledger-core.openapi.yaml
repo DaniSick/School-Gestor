@@ -45,6 +45,15 @@ paths:
           type: integer
           format: int32
           default: 20
+      - description: "Only these companies; empty for none, omitted for every one"
+        in: query
+        name: ids
+        required: false
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
       - description: User on whose behalf the call is made; only used for the audit
           log
         in: header
@@ -142,6 +151,15 @@ paths:
     get:
       operationId: listEmpresaOptions
       parameters:
+      - description: "Only these companies; empty for none, omitted for every one"
+        in: query
+        name: ids
+        required: false
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
       - description: User on whose behalf the call is made; only used for the audit
           log
         in: header
@@ -159,6 +177,12 @@ paths:
                 items:
                   $ref: "#/components/schemas/EmpresaOption"
           description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Invalid input
         "401":
           content:
             application/json:
@@ -171,7 +195,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Unexpected error
-      summary: "Every company as id and nombre, ordered by nombre"
+      summary: "Companies as id and nombre, ordered by nombre"
       tags:
       - Empresas
   /api/v1/empresas/{empresaId}:
@@ -1648,6 +1672,15 @@ paths:
     get:
       operationId: getStats
       parameters:
+      - description: "Only these companies; empty for none, omitted for every one"
+        in: query
+        name: ids
+        required: false
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
       - description: User on whose behalf the call is made; only used for the audit
           log
         in: header
@@ -1663,6 +1696,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Stats"
           description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Invalid input
         "401":
           content:
             application/json:
